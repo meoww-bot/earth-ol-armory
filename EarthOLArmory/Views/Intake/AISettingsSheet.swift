@@ -11,6 +11,7 @@ struct AISettingsSheet: View {
     @State private var apiKey = ""
     @State private var showKey = false
     @State private var showClearedNotice = false
+    @State private var showSaveError = false
 
     var body: some View {
         NavigationStack {
@@ -106,8 +107,13 @@ struct AISettingsSheet: View {
                 if !apiKey.isEmpty {
                     Section {
                         Button(role: .destructive) {
+                            let config = AIGearConfig(baseURL: baseURL, model: model, apiKey: "")
+                            guard AISettingsStore.save(config) else {
+                                showSaveError = true
+                                return
+                            }
                             apiKey = ""
-                            AISettingsStore.save(AIGearConfig(baseURL: baseURL, model: model, apiKey: ""))
+                            onSaved?(config)
                             showClearedNotice = true
                         } label: {
                             Label("从本机 Keychain 清除 API Key", systemImage: "trash")
@@ -127,7 +133,10 @@ struct AISettingsSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
                         let config = AIGearConfig(baseURL: baseURL, model: model, apiKey: apiKey)
-                        AISettingsStore.save(config)
+                        guard AISettingsStore.save(config) else {
+                            showSaveError = true
+                            return
+                        }
                         onSaved?(config)
                         dismiss()
                     }
@@ -141,6 +150,9 @@ struct AISettingsSheet: View {
                 apiKey = current.apiKey
             }
             .alert("已清除 API Key", isPresented: $showClearedNotice) {
+                Button("好", role: .cancel) {}
+            }
+            .alert("无法保存到 Keychain，请重试。", isPresented: $showSaveError) {
                 Button("好", role: .cancel) {}
             }
         }
