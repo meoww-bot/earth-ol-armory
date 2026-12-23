@@ -6,8 +6,8 @@ struct AISettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     var onSaved: ((AIGearConfig) -> Void)?
 
-    @State private var baseURL = "https://api.deepseek.com/v1"
-    @State private var model = "deepseek-chat"
+    @State private var baseURL = "https://generativelanguage.googleapis.com/v1beta/openai"
+    @State private var model = "gemini-2.5-flash"
     @State private var apiKey = ""
     @State private var showKey = false
     @State private var showClearedNotice = false
@@ -41,12 +41,13 @@ struct AISettingsSheet: View {
                                     baseURL = preset.baseURL
                                     model = preset.model
                                 } label: {
+                                    let isSelected = baseURL == preset.baseURL && model == preset.model
                                     Text(preset.label)
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(baseURL == preset.baseURL ? .black : RPGTheme.accentGold)
+                                        .foregroundStyle(isSelected ? .black : RPGTheme.accentGold)
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
-                                        .background(baseURL == preset.baseURL ? RPGTheme.accentGold : RPGTheme.accentGold.opacity(0.14))
+                                        .background(isSelected ? RPGTheme.accentGold : RPGTheme.accentGold.opacity(0.14))
                                         .clipShape(Capsule())
                                 }
                                 .buttonStyle(.plain)
@@ -57,12 +58,12 @@ struct AISettingsSheet: View {
                     .listRowBackground(RPGTheme.bgCard)
                 }
 
-                Section("接口配置（兼容 OpenAI 格式）") {
+                Section("接口配置（支持 Gemini / OpenAI 兼容格式）") {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Base URL")
                             .font(.caption)
                             .foregroundStyle(RPGTheme.textMuted)
-                        TextField("https://api.deepseek.com/v1", text: $baseURL)
+                        TextField("https://generativelanguage.googleapis.com/v1beta/openai", text: $baseURL)
                             .keyboardType(.URL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -73,7 +74,7 @@ struct AISettingsSheet: View {
                         Text("模型名称")
                             .font(.caption)
                             .foregroundStyle(RPGTheme.textMuted)
-                        TextField("deepseek-chat", text: $model)
+                        TextField("gemini-2.5-flash", text: $model)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     }
@@ -85,11 +86,11 @@ struct AISettingsSheet: View {
                             .foregroundStyle(RPGTheme.textMuted)
                         HStack {
                             if showKey {
-                                TextField("sk-...", text: $apiKey)
+                                TextField("AIza... 或 sk-...", text: $apiKey)
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                             } else {
-                                SecureField("sk-...", text: $apiKey)
+                                SecureField("AIza... 或 sk-...", text: $apiKey)
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                             }
@@ -100,6 +101,9 @@ struct AISettingsSheet: View {
                                     .foregroundStyle(RPGTheme.textMuted)
                             }
                         }
+                        Text("Gemini API Key 可在 Google AI Studio (aistudio.google.com/apikey) 获取")
+                            .font(.system(size: 10))
+                            .foregroundStyle(RPGTheme.textMuted)
                     }
                     .listRowBackground(RPGTheme.bgCard)
                 }

@@ -8,7 +8,7 @@ public struct AIGearConfig: Sendable {
     public var model: String
     public var apiKey: String
 
-    public init(baseURL: String = "https://api.deepseek.com/v1", model: String = "deepseek-chat", apiKey: String = "") {
+    public init(baseURL: String = "https://generativelanguage.googleapis.com/v1beta/openai", model: String = "gemini-2.5-flash", apiKey: String = "") {
         self.baseURL = baseURL
         self.model = model
         self.apiKey = apiKey
@@ -21,7 +21,10 @@ public struct AIGearConfig: Sendable {
     }
 
     public static let presets: [(label: String, baseURL: String, model: String)] = [
+        ("Gemini 2.5 Flash", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+        ("Gemini 2.5 Pro", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-pro"),
         ("DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat"),
+        ("通义千问", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
         ("OpenAI", "https://api.openai.com/v1", "gpt-4o-mini")
     ]
 }
@@ -84,8 +87,15 @@ public enum AIGearSearchService {
               components.user == nil, components.password == nil, components.query == nil, components.fragment == nil else {
             throw SearchError.invalidConfiguration
         }
+        let host = (components.host ?? "").lowercased()
         let path = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        components.path = "/" + (path.isEmpty ? "" : path + "/") + "chat/completions"
+        if path.hasSuffix("chat/completions") {
+            components.path = "/" + path
+        } else if host == "generativelanguage.googleapis.com" && !path.contains("openai") {
+            components.path = "/v1beta/openai/chat/completions"
+        } else {
+            components.path = "/" + (path.isEmpty ? "" : path + "/") + "chat/completions"
+        }
         guard let url = components.url else { throw SearchError.invalidConfiguration }
 
         var request = URLRequest(url: url, timeoutInterval: 60)
@@ -106,7 +116,12 @@ public enum AIGearSearchService {
             throw SearchError.invalidResponse
         }
         let cleaned = content.trimmingCharacters(in: .whitespacesAndNewlines)
-        let json = cleaned.hasPrefix("```") ? cleaned.components(separatedBy: "\n").dropFirst().dropLast().joined(separator: "\n") : cleaned
+        let json: String
+        if let start = cleaned.firstIndex(of: "{"), let end = cleaned.lastIndex(of: "}"), start <= end {
+            json = String(cleaned[start...end])
+        } else {
+            json = cleaned
+        }
         guard let jsonData = json.data(using: .utf8),
               let draft = try? JSONDecoder().decode(Draft.self, from: jsonData),
               !draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {

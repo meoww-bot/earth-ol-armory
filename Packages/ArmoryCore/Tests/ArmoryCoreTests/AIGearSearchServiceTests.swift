@@ -98,4 +98,26 @@ final class AIGearSearchServiceTests: XCTestCase {
             XCTFail("Unexpected error: \(error)")
         }
     }
+
+    func testGeminiURLNormalizationAndFencedJSON() async throws {
+        MockURLProtocol.handler = { request in
+            XCTAssertEqual(
+                request.url?.absoluteString,
+                "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+            )
+            let content = """
+            ```json
+            {"name":"Gamma MX Hoody","brand":"Arc'teryx","fabricDetail":"Fortius 2.0","weightGrams":570,"warmth":68,"waterproof":52,"windproof":84,"minC":-2,"maxC":14}
+            ```
+            """
+            let data = try JSONSerialization.data(withJSONObject: ["choices": [["message": ["role": "assistant", "content": content]]]])
+            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, data)
+        }
+        let config = AIGearConfig(baseURL: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-2.5-flash", apiKey: "AIza-test")
+        let item = try await AIGearSearchService.searchGear(query: "始祖鸟 gamma mx hoody", config: config, session: session())
+        XCTAssertEqual(item.name, "Gamma MX Hoody")
+        XCTAssertEqual(item.weightGrams, 570)
+        XCTAssertEqual(item.tempRange.minC, -2)
+        XCTAssertEqual(item.tempRange.maxC, 14)
+    }
 }
