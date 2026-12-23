@@ -29,12 +29,35 @@ final class AIGearSearchServiceTests: XCTestCase {
         return URLSession(configuration: configuration)
     }
 
+    private func readBody(from request: URLRequest) -> Data? {
+        if let body = request.httpBody {
+            return body
+        }
+        guard let stream = request.httpBodyStream else {
+            return nil
+        }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        let bufferSize = 4096
+        var buffer = [UInt8](repeating: 0, count: bufferSize)
+        while stream.hasBytesAvailable {
+            let count = stream.read(&buffer, maxLength: bufferSize)
+            if count > 0 {
+                data.append(buffer, count: count)
+            } else {
+                break
+            }
+        }
+        return data.isEmpty ? nil : data
+    }
+
     func testSearchBuildsRequestAndMapsResponse() async throws {
-        MockURLProtocol.handler = { request in
+        MockURLProtocol.handler = { [self] request in
             XCTAssertEqual(request.url?.absoluteString, "https://example.com/v1/chat/completions")
             XCTAssertEqual(request.httpMethod, "POST")
             XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer " + "example")
-            let body = try XCTUnwrap(request.httpBody)
+            let body = try XCTUnwrap(readBody(from: request))
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
             XCTAssertEqual(json["model"] as? String, "model")
             let content = #"{"name":"Test Jacket","brand":"Test","fabricDetail":"GORE-TEX","weightGrams":350,"waterproof":120,"minC":3,"maxC":18}"#
