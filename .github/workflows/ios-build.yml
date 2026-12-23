@@ -1,0 +1,70 @@
+name: iOS Build & Test
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  test-core:
+    name: Test ArmoryCore
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Swift & Xcode version
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Run ArmoryCore unit tests
+        run: swift test --package-path Packages/ArmoryCore
+
+  build-ios:
+    name: Build Unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project EarthOLArmory.xcodeproj \
+            -scheme EarthOLArmory
+
+      - name: Build iOS App (unsigned Release)
+        run: |
+          xcodebuild build \
+            -project EarthOLArmory.xcodeproj \
+            -scheme EarthOLArmory \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/EarthOLArmory.app"
+          test -d "$APP_PATH"
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -r ../EarthOLArmory-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EarthOLArmory-unsigned-ipa
+          path: build/EarthOLArmory-unsigned.ipa
+          retention-days: 14

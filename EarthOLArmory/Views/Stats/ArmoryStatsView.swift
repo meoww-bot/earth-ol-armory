@@ -1,0 +1,175 @@
+import SwiftUI
+import ArmoryCore
+
+/// 战力、资产、CPW 回本榜与色系分布统计页
+struct ArmoryStatsView: View {
+    @ObservedObject var viewModel: AppViewModel
+    @State private var showResetConfirm = false
+
+    var body: some View {
+        let summary = viewModel.summary
+
+        ScrollView {
+            VStack(spacing: 14) {
+                kpiGrid(summary)
+                championsCard(summary)
+                rarityBreakdown(summary)
+                colorDistribution(summary)
+                slotBreakdown(summary)
+
+                Button(role: .destructive) {
+                    showResetConfirm = true
+                } label: {
+                    Text("重置示例装备库")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(RPGTheme.textMuted)
+                        .padding(.vertical, 10)
+                }
+            }
+            .padding(16)
+        }
+        .background(RPGTheme.bgPrimary.ignoresSafeArea())
+        .navigationTitle("数据与战力统计")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("重置为初始示例装备库？", isPresented: $showResetConfirm) {
+            Button("取消", role: .cancel) {}
+            Button("确认重置", role: .destructive) {
+                viewModel.resetDemoData()
+            }
+        } message: {
+            Text("这将覆盖当前的装备与收藏套装。")
+        }
+    }
+
+    private func kpiGrid(_ summary: ArmorySummary) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            kpiCard("装备库总值", ArmoryFormat.cny(summary.totalValueCNY), "含保养累计投入", RPGTheme.accentGold)
+            kpiCard("总战力评分", "\(summary.totalPowerScore)", "\(summary.activeItems) 件现役装备", RPGTheme.accentViolet)
+            kpiCard("总穿着次数", "\(summary.totalWearCount) 次", "平均 CPW \(ArmoryFormat.cny(summary.averageCPWCNY))", RPGTheme.accentCyan)
+            kpiCard("平均耐久度", "\(Int(summary.averageDurability.rounded()))%", "\(summary.needsWashCount) 件待清洗", RPGTheme.accentEmerald)
+        }
+    }
+
+    private func kpiCard(_ title: String, _ value: String, _ sub: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.system(size: 11))
+                .foregroundStyle(RPGTheme.textMuted)
+            Text(value)
+                .font(.system(size: 20, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle(color)
+            Text(sub)
+                .font(.system(size: 10).monospacedDigit())
+                .foregroundStyle(RPGTheme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .rpgCard()
+    }
+
+    private func championsCard(_ summary: ArmorySummary) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("装备荣誉榜")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(RPGTheme.textPrimary)
+
+            if let hero = summary.highestPowerItem {
+                HStack(spacing: 12) {
+                    GearThumbnailView(item: hero, size: 46, cornerRadius: 10)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("战力之王 · ⚡\(hero.powerScore)")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(RPGTheme.accentGold)
+                        Text(hero.displayTitle)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(RPGTheme.textPrimary)
+                    }
+                    Spacer()
+                }
+            }
+
+            if let valueKing = summary.bestValueItem {
+                HStack(spacing: 12) {
+                    GearThumbnailView(item: valueKing, size: 46, cornerRadius: 10)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("回本 MVP · \(ArmoryFormat.cny(valueKing.costPerWearCNY))/次")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(RPGTheme.accentEmerald)
+                        Text("\(valueKing.displayTitle)（已穿 \(valueKing.wearCount) 次）")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(RPGTheme.textPrimary)
+                    }
+                    Spacer()
+                }
+            }
+        }
+        .padding(14)
+        .rpgCard()
+    }
+
+    private func rarityBreakdown(_ summary: ArmorySummary) -> some View {
+        let total = max(1, summary.activeItems)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("稀有度分布")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(RPGTheme.textPrimary)
+            ForEach(GearRarity.allCases.reversed()) { rarity in
+                let count = summary.rarityCounts[rarity] ?? 0
+                barRow(label: rarity.displayName, count: count, total: total, color: rarity.color)
+            }
+        }
+        .padding(14)
+        .rpgCard()
+    }
+
+    private func colorDistribution(_ summary: ArmorySummary) -> some View {
+        let total = max(1, summary.activeItems)
+        let sorted = summary.colorFamilyCounts.sorted { $0.value > $1.value }
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("衣柜色系分布")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(RPGTheme.textPrimary)
+            ForEach(sorted, id: \.key) { family, count in
+                barRow(label: family.displayName, count: count, total: total, color: RPGTheme.accentCyan)
+            }
+        }
+        .padding(14)
+        .rpgCard()
+    }
+
+    private func slotBreakdown(_ summary: ArmorySummary) -> some View {
+        let total = max(1, summary.activeItems)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("槽位数量")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(RPGTheme.textPrimary)
+            ForEach(GearSlot.allCases) { slot in
+                let count = summary.slotCounts[slot] ?? 0
+                barRow(label: slot.displayName, count: count, total: total, color: RPGTheme.accentGold)
+            }
+        }
+        .padding(14)
+        .rpgCard()
+    }
+
+    private func barRow(label: String, count: Int, total: Int, color: Color) -> some View {
+        HStack(spacing: 10) {
+            Text(label)
+                .font(.system(size: 12))
+                .foregroundStyle(RPGTheme.textSecondary)
+                .frame(width: 72, alignment: .leading)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.06))
+                    Capsule().fill(color)
+                        .frame(width: geo.size.width * CGFloat(Double(count) / Double(total)))
+                }
+            }
+            .frame(height: 8)
+            Text("\(count)")
+                .font(.system(size: 12, weight: .bold).monospacedDigit())
+                .foregroundStyle(RPGTheme.textPrimary)
+                .frame(width: 24, alignment: .trailing)
+        }
+    }
+}
