@@ -1,0 +1,59 @@
+{
+  "identifier" : "E4A10F30-8A2C-4B61-9B10-EARTHOLARMORY",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "38.00",
+      "familyShareable" : false,
+      "internalID" : "PRO_LIFETIME_001",
+      "localizations" : [
+        {
+          "description" : "一次买断，永久解锁 iCloud 多端同步与换机恢复",
+          "displayName" : "地球OL Pro · 永久买断",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "page.meow.EarthOLArmory.pro.lifetime",
+      "referenceName" : "Earth OL Armory Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "zh_CN",
+    "_storefront" : "CHN"
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "PRO_SUB_GROUP_001",
+      "localizations" : [],
+      "name" : "Earth OL Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "6.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "PRO_MONTHLY_001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "解锁 iCloud 云端自动双向同步，随时取消",
+              "displayName" : "地球OL Pro · 月度会员",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "page.meow.EarthOLArmory.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Earth OL Armory Pro Monthly",
+          "subscriptionGroupID" : "PRO_SUB_GROUP_001",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

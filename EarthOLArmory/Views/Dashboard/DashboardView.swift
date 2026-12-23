@@ -56,7 +56,7 @@ struct DashboardView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text("冒险者")
+                    Text(viewModel.authManager.account?.anonymousHandle ?? "冒险者")
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(RPGTheme.textPrimary)
                     Text("LV.\(max(1, summary.activeItems / 2 + 1))")

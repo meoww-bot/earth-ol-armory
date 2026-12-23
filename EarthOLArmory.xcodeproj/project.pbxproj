@@ -9,11 +9,14 @@
 /* Begin PBXBuildFile section */
 		F9C052CB2C1EA70829E450A4 /* EarthOLArmoryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB64673B8F1AC7B02F54DF33 /* EarthOLArmoryApp.swift */; };
 		A5B60C021D5DE6AFDBCCE43F /* AppViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508A2142D0687B1744B7718B /* AppViewModel.swift */; };
+		727D2F3721A2AC3B5F3FBCA4 /* AppleAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C6613552FFC6626851EF52 /* AppleAuthManager.swift */; };
 		1E14BC65D393DE1756C38C0C /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8DFC2EC49746A938531A78F /* CameraPicker.swift */; };
 		C895EA3B4443B8F94124F26E /* ColorExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118F2AC1EE4A95F07C771459 /* ColorExtractor.swift */; };
 		68B5262A873B3B6ABA594C74 /* ImageStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B134E748CB5D4EC589199EFC /* ImageStorage.swift */; };
 		B0566F461C3F530D48149730 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DE289E37F9450C95046BBC /* KeychainHelper.swift */; };
 		8EC22C0AADB15D8BBEE8828F /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E671B23CF650F60B2D0203 /* LocationManager.swift */; };
+		239AAFBC62DC51C7A6542427 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */; };
+		DE083ABC5B684DE4632FBB0B /* iCloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */; };
 		CE7368D53C1386927B78C37E /* RPGTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529ED7A8AB0CA5E10E755659 /* RPGTheme.swift */; };
 		1B1C6FE431E7C43EC085EF4A /* ArmoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B129414AC1C11B76E2CDF51 /* ArmoryListView.swift */; };
 		84686B4B4C65ED86EB95C162 /* GearCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECE66E4CCCBB71541A1C001A /* GearCardView.swift */; };
@@ -35,7 +38,9 @@
 		F470F45102C02ED3381773A1 /* SlotPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444D667AB798D8F78EB1565F /* SlotPickerSheet.swift */; };
 		FB325D2C2E27216A48519CA3 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BA022A499DF2719A4F65055 /* OnboardingView.swift */; };
 		B837BC9CE4DA0267C5560435 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED5BC9C7F329D754D03EF0B9 /* RootTabView.swift */; };
+		4A59E747E39217B791A593F4 /* AccountSyncCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64511133C35483DF2CB63608 /* AccountSyncCard.swift */; };
 		4AA69FAC44F50122D5D73E98 /* ArmoryStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4D2D2790BA72EC0A4E1BE8 /* ArmoryStatsView.swift */; };
+		1A9466211E5AC0998A45D73B /* ProPaywallSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65D7F1BD4489A5EE7B53523 /* ProPaywallSheet.swift */; };
 		DA232C2184B95BC4E9E2CB9A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F38147BC496D252C07EBA173 /* Assets.xcassets */; };
 		BB94896605C82862E5DD5389 /* ArmoryCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8E2E15C4C441FC6815EE80AB /* ArmoryCore */; };
 /* End PBXBuildFile section */
@@ -44,11 +49,14 @@
 		C5A40888AE2D94B1134FCEB8 /* EarthOLArmory.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EarthOLArmory.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB64673B8F1AC7B02F54DF33 /* EarthOLArmoryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EarthOLArmoryApp.swift"; sourceTree = "<group>"; };
 		508A2142D0687B1744B7718B /* AppViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppViewModel.swift"; sourceTree = "<group>"; };
+		F3C6613552FFC6626851EF52 /* AppleAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppleAuthManager.swift"; sourceTree = "<group>"; };
 		C8DFC2EC49746A938531A78F /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraPicker.swift"; sourceTree = "<group>"; };
 		118F2AC1EE4A95F07C771459 /* ColorExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ColorExtractor.swift"; sourceTree = "<group>"; };
 		B134E748CB5D4EC589199EFC /* ImageStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageStorage.swift"; sourceTree = "<group>"; };
 		E0DE289E37F9450C95046BBC /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeychainHelper.swift"; sourceTree = "<group>"; };
 		93E671B23CF650F60B2D0203 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocationManager.swift"; sourceTree = "<group>"; };
+		B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscriptionManager.swift"; sourceTree = "<group>"; };
+		41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "iCloudSyncManager.swift"; sourceTree = "<group>"; };
 		529ED7A8AB0CA5E10E755659 /* RPGTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RPGTheme.swift"; sourceTree = "<group>"; };
 		6B129414AC1C11B76E2CDF51 /* ArmoryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ArmoryListView.swift"; sourceTree = "<group>"; };
 		ECE66E4CCCBB71541A1C001A /* GearCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GearCardView.swift"; sourceTree = "<group>"; };
@@ -70,7 +78,9 @@
 		444D667AB798D8F78EB1565F /* SlotPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SlotPickerSheet.swift"; sourceTree = "<group>"; };
 		2BA022A499DF2719A4F65055 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingView.swift"; sourceTree = "<group>"; };
 		ED5BC9C7F329D754D03EF0B9 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootTabView.swift"; sourceTree = "<group>"; };
+		64511133C35483DF2CB63608 /* AccountSyncCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountSyncCard.swift"; sourceTree = "<group>"; };
 		BE4D2D2790BA72EC0A4E1BE8 /* ArmoryStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ArmoryStatsView.swift"; sourceTree = "<group>"; };
+		A65D7F1BD4489A5EE7B53523 /* ProPaywallSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProPaywallSheet.swift"; sourceTree = "<group>"; };
 		F38147BC496D252C07EBA173 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		580366B3684A9B0D918AD72C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -120,11 +130,14 @@
 			isa = PBXGroup;
 			children = (
 				508A2142D0687B1744B7718B /* AppViewModel.swift */,
+				F3C6613552FFC6626851EF52 /* AppleAuthManager.swift */,
 				C8DFC2EC49746A938531A78F /* CameraPicker.swift */,
 				118F2AC1EE4A95F07C771459 /* ColorExtractor.swift */,
 				B134E748CB5D4EC589199EFC /* ImageStorage.swift */,
 				E0DE289E37F9450C95046BBC /* KeychainHelper.swift */,
 				93E671B23CF650F60B2D0203 /* LocationManager.swift */,
+				B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */,
+				41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */,
 			);
 			path = "Platform";
 			sourceTree = "<group>";
@@ -216,7 +229,9 @@
 		59BD1B1EBFBF207468F3AB5D /* Stats */ = {
 			isa = PBXGroup;
 			children = (
+				64511133C35483DF2CB63608 /* AccountSyncCard.swift */,
 				BE4D2D2790BA72EC0A4E1BE8 /* ArmoryStatsView.swift */,
+				A65D7F1BD4489A5EE7B53523 /* ProPaywallSheet.swift */,
 			);
 			path = "Stats";
 			sourceTree = "<group>";
@@ -299,11 +314,14 @@
 			files = (
 				F9C052CB2C1EA70829E450A4 /* EarthOLArmoryApp.swift in Sources */,
 				A5B60C021D5DE6AFDBCCE43F /* AppViewModel.swift in Sources */,
+				727D2F3721A2AC3B5F3FBCA4 /* AppleAuthManager.swift in Sources */,
 				1E14BC65D393DE1756C38C0C /* CameraPicker.swift in Sources */,
 				C895EA3B4443B8F94124F26E /* ColorExtractor.swift in Sources */,
 				68B5262A873B3B6ABA594C74 /* ImageStorage.swift in Sources */,
 				B0566F461C3F530D48149730 /* KeychainHelper.swift in Sources */,
 				8EC22C0AADB15D8BBEE8828F /* LocationManager.swift in Sources */,
+				239AAFBC62DC51C7A6542427 /* SubscriptionManager.swift in Sources */,
+				DE083ABC5B684DE4632FBB0B /* iCloudSyncManager.swift in Sources */,
 				CE7368D53C1386927B78C37E /* RPGTheme.swift in Sources */,
 				1B1C6FE431E7C43EC085EF4A /* ArmoryListView.swift in Sources */,
 				84686B4B4C65ED86EB95C162 /* GearCardView.swift in Sources */,
@@ -325,7 +343,9 @@
 				F470F45102C02ED3381773A1 /* SlotPickerSheet.swift in Sources */,
 				FB325D2C2E27216A48519CA3 /* OnboardingView.swift in Sources */,
 				B837BC9CE4DA0267C5560435 /* RootTabView.swift in Sources */,
+				4A59E747E39217B791A593F4 /* AccountSyncCard.swift in Sources */,
 				4AA69FAC44F50122D5D73E98 /* ArmoryStatsView.swift in Sources */,
+				1A9466211E5AC0998A45D73B /* ProPaywallSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

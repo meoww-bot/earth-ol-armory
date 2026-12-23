@@ -14,6 +14,12 @@ struct ArmoryStatsView: View {
 
         ScrollView {
             VStack(spacing: 14) {
+                AccountSyncCard(
+                    viewModel: viewModel,
+                    authManager: viewModel.authManager,
+                    subscription: viewModel.subscriptionManager,
+                    syncManager: viewModel.syncManager
+                )
                 kpiGrid(summary)
                 championsCard(summary)
                 rarityBreakdown(summary)

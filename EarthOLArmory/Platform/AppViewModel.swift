@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import ArmoryCore
 
 /// 全局状态管理中枢（桥接 ArmoryCore 存储、天气、定位、智能出装与 UI）
@@ -25,6 +26,10 @@ final class AppViewModel: ObservableObject {
     let store: ArmoryStore
     let weatherService = WeatherService()
     let locationManager = LocationManager()
+    let authManager = AppleAuthManager()
+    let subscriptionManager = SubscriptionManager()
+    let syncManager = iCloudSyncManager()
+    private var cancellables: Set<AnyCancellable> = []
 
     init(store: ArmoryStore = ArmoryStore(fileURL: ArmoryStore.defaultFileURL())) {
         self.store = store
@@ -34,6 +39,9 @@ final class AppViewModel: ObservableObject {
         if let cached = snapshot.lastWeather {
             self.weather = cached
         }
+        authManager.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
         recomputeRecommendations()
     }
 
@@ -65,13 +73,39 @@ final class AppViewModel: ObservableObject {
         items.first { $0.id == id }
     }
 
-    func persist() {
+    func persist(triggerCloudSync: Bool = true) {
         let snapshot = ArmorySnapshot(
             items: items,
             savedLoadouts: savedLoadouts,
             lastWeather: weather
         )
         try? store.save(snapshot)
+        if triggerCloudSync && subscriptionManager.isProUnlocked && syncManager.isSyncEnabled {
+            Task { await triggerICloudSync(silent: true) }
+        }
+    }
+
+    func triggerICloudSync(silent: Bool = false) async {
+        guard subscriptionManager.isProUnlocked else {
+            if !silent { showToast("iCloud 云同步为 Pro 专属功能") }
+            return
+        }
+        let localSnapshot = ArmorySnapshot(
+            items: items,
+            savedLoadouts: savedLoadouts,
+            lastWeather: weather
+        )
+        await syncManager.syncNow(localSnapshot: localSnapshot) { merged in
+            self.items = merged.items
+            self.savedLoadouts = merged.savedLoadouts
+            self.persist(triggerCloudSync: false)
+            self.recomputeRecommendations()
+        }
+        if !silent {
+            if case .synced = syncManager.state {
+                showToast("iCloud 同步完成")
+            }
+        }
     }
 
     func showToast(_ message: String) {
