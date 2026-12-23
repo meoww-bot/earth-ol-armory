@@ -52,7 +52,7 @@ final class AIGearSearchServiceTests: XCTestCase {
         return data.isEmpty ? nil : data
     }
 
-    func testSearchBuildsRequestAndMapsResponse() async throws {
+    func testOpenAICompatibleSearchBuildsRequestAndMapsResponse() async throws {
         MockURLProtocol.handler = { [self] request in
             XCTAssertEqual(request.url?.absoluteString, "https://example.com/v1/chat/completions")
             XCTAssertEqual(request.httpMethod, "POST")
@@ -74,6 +74,82 @@ final class AIGearSearchServiceTests: XCTestCase {
         XCTAssertEqual(item.material, .goreTex)
     }
 
+    func testGeminiNativeGenerateContentStripsModelsPrefix() async throws {
+        MockURLProtocol.handler = { [self] request in
+            XCTAssertEqual(
+                request.url?.absoluteString,
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+            )
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "x-goog-api-key"), "AIza-test")
+            let body = try XCTUnwrap(readBody(from: request))
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+            XCTAssertNotNil(json["contents"])
+            let content = #"{"name":"Gamma MX Hoody","brand":"Arc'teryx","fabricDetail":"Fortius 2.0","weightGrams":570,"retailPriceCNY":3800,"warmth":68,"waterproof":52,"windproof":84,"minC":-2,"maxC":14,"summary":"秋冬保暖软壳"}"#
+            let responseObj: [String: Any] = [
+                "candidates": [
+                    ["content": ["parts": [["text": content]]]]
+                ]
+            ]
+            let data = try JSONSerialization.data(withJSONObject: responseObj)
+            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, data)
+        }
+        let config = AIGearConfig(
+            baseURL: "https://generativelanguage.googleapis.com/v1beta/openai",
+            model: "models/gemini-2.5-flash",
+            apiKey: "AIza-test"
+        )
+        let item = try await AIGearSearchService.searchGear(query: "始祖鸟 gamma mx hoody", config: config, session: session())
+        XCTAssertEqual(item.name, "Gamma MX Hoody")
+        XCTAssertEqual(item.weightGrams, 570)
+        XCTAssertEqual(item.purchasePrice, 3800)
+        XCTAssertEqual(item.tempRange.minC, -2)
+        XCTAssertEqual(item.tempRange.maxC, 14)
+        XCTAssertEqual(item.notes, "秋冬保暖软壳")
+    }
+
+    func testFetchGeminiModelsParsesAttributesAndFiltersMethods() async throws {
+        MockURLProtocol.handler = { request in
+            XCTAssertTrue(request.url?.absoluteString.hasPrefix("https://generativelanguage.googleapis.com/v1beta/models") == true)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "x-goog-api-key"), "AIza-test")
+            let json = """
+            {
+              "models": [
+                {
+                  "name": "models/gemini-2.5-pro",
+                  "version": "2.5",
+                  "displayName": "Gemini 2.5 Pro",
+                  "description": "Stable release of Gemini 2.5 Pro",
+                  "inputTokenLimit": 1048576,
+                  "outputTokenLimit": 65536,
+                  "supportedGenerationMethods": ["generateContent", "countTokens"],
+                  "temperature": 1,
+                  "topP": 0.95,
+                  "topK": 64,
+                  "maxTemperature": 2,
+                  "thinking": true
+                },
+                {
+                  "name": "models/text-embedding-004",
+                  "displayName": "Embedding",
+                  "supportedGenerationMethods": ["embedContent"]
+                }
+              ]
+            }
+            """
+            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data(json.utf8))
+        }
+        let config = AIGearConfig(baseURL: "https://generativelanguage.googleapis.com/v1beta", model: "", apiKey: "AIza-test")
+        let models = try await AIGearSearchService.fetchModels(config: config, session: session())
+        XCTAssertEqual(models.count, 1)
+        XCTAssertEqual(models[0].id, "gemini-2.5-pro")
+        XCTAssertEqual(models[0].displayName, "Gemini 2.5 Pro")
+        XCTAssertEqual(models[0].inputTokenLimit, 1_048_576)
+        XCTAssertEqual(models[0].outputTokenLimit, 65_536)
+        XCTAssertEqual(models[0].thinking, true)
+        XCTAssertEqual(models[0].topK, 64)
+    }
+
     func testRejectsInsecureURL() async {
         let config = AIGearConfig(baseURL: "http://example.com", model: "model", apiKey: "example")
         do {
@@ -85,39 +161,19 @@ final class AIGearSearchServiceTests: XCTestCase {
         }
     }
 
-    func testRejectsHTTPFailure() async {
+    func testRejectsHTTPFailureWithDetail() async {
         MockURLProtocol.handler = { request in
-            (HTTPURLResponse(url: request.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!, Data())
+            let body = Data(#"{"error":{"message":"API key not valid."}}"#.utf8)
+            return (HTTPURLResponse(url: request.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!, body)
         }
         do {
             _ = try await AIGearSearchService.searchGear(query: "jacket", config: AIGearConfig(apiKey: "example"), session: session())
             XCTFail("Expected request failure")
-        } catch AIGearSearchService.SearchError.requestFailed(let status) {
+        } catch AIGearSearchService.SearchError.requestFailed(let status, let detail) {
             XCTAssertEqual(status, 401)
+            XCTAssertEqual(detail, "API key not valid.")
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
-    }
-
-    func testGeminiURLNormalizationAndFencedJSON() async throws {
-        MockURLProtocol.handler = { request in
-            XCTAssertEqual(
-                request.url?.absoluteString,
-                "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-            )
-            let content = """
-            ```json
-            {"name":"Gamma MX Hoody","brand":"Arc'teryx","fabricDetail":"Fortius 2.0","weightGrams":570,"warmth":68,"waterproof":52,"windproof":84,"minC":-2,"maxC":14}
-            ```
-            """
-            let data = try JSONSerialization.data(withJSONObject: ["choices": [["message": ["role": "assistant", "content": content]]]])
-            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, data)
-        }
-        let config = AIGearConfig(baseURL: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-2.5-flash", apiKey: "AIza-test")
-        let item = try await AIGearSearchService.searchGear(query: "始祖鸟 gamma mx hoody", config: config, session: session())
-        XCTAssertEqual(item.name, "Gamma MX Hoody")
-        XCTAssertEqual(item.weightGrams, 570)
-        XCTAssertEqual(item.tempRange.minC, -2)
-        XCTAssertEqual(item.tempRange.maxC, 14)
     }
 }
