@@ -264,6 +264,7 @@ public enum GearCatalogService {
                 GearColor(name: "Black Sapphire 藏青", hex: "#1E2B3E"),
                 GearColor(name: "Solitude 冰川灰白", hex: "#D6DCE2")
             ],
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F25-X000009568-Solano-Hoody-Black-Front-View.jpg",
             officialURL: "https://arcteryx.com/us/en/shop/mens/solano-down-hoody",
             keywords: ["solano", "羽绒", "防风羽绒", "windstopper", "始祖鸟", "城市通勤"],
             summary: "城市机能防风羽绒标杆，外层防风拒水、内里 750 蓬鹅绒保暖干爽。"
@@ -374,6 +375,7 @@ public enum GearCatalogService {
                 GearColor(name: "Void 炭岩灰", hex: "#434852"),
                 GearColor(name: "Forage 军绿", hex: "#4B5644")
             ],
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009902-Atom-SV-Hoody-Black-Front-View.jpg",
             officialURL: "https://arcteryx.com/us/en/shop/mens/atom-heavyweight-hoody",
             keywords: ["atom ar", "atom heavyweight", "重磅棉服", "始祖鸟", "冬季"],
             summary: "原 Atom AR 升级款，120g 高保暖化纤棉，湿冷南方过冬神器。"
@@ -514,6 +516,7 @@ public enum GearCatalogService {
                 GearColor(name: "Forge Grey 锻造灰", hex: "#4A4F55"),
                 GearColor(name: "Basin Green 松林绿", hex: "#3F5446")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0718/9145/2185/files/217074901_1.jpg?v=1761913925",
             officialURL: "https://www.patagonia.com/product/mens-r1-air-zip-neck-fleece/40245.html",
             keywords: ["r1 air", "巴塔", "抓绒", "动态保暖", "中空绒", "半拉链", "徒步中层"],
             summary: "户外动态保暖天花板，锯齿中空纱极速排汗不闷热，硬壳最佳内胆。"
@@ -541,6 +544,7 @@ public enum GearCatalogService {
                 GearColor(name: "Pitch Blue 深海蓝", hex: "#263B59"),
                 GearColor(name: "Oar Tan 卡其沙", hex: "#B59C78")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0718/9145/2185/files/217096941_1.jpg?v=1761913926",
             officialURL: "https://www.patagonia.com/product/mens-r1-air-full-zip-hoody/40255.html",
             keywords: ["r1 air", "连帽", "全拉链", "巴塔", "抓绒", "中层"],
             summary: "R1 Air 全拉链连帽版，穿脱方便，早晚通勤与高海拔拉练通吃。"
@@ -568,6 +572,7 @@ public enum GearCatalogService {
                 GearColor(name: "Pine Needle Green 松针绿", hex: "#3B4A3E"),
                 GearColor(name: "Nouveau Green 鼠尾草绿", hex: "#6F8374")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0679/7882/1782/files/product-image-1364858.jpg?v=1790781326",
             officialURL: "https://www.patagonia.com/product/mens-r2-techface-hoody/83730.html",
             keywords: ["r2 techface", "r2", "巴塔", "抓绒软壳", "防风抓绒", "连帽"],
             summary: "兼顾抓绒保暖与软壳防风耐磨的跨界神衣，对标 Gamma MX 的高性价比之选。"
@@ -594,6 +599,7 @@ public enum GearCatalogService {
                 GearColor(name: "Smolder Blue 烟熏蓝", hex: "#3A4E63"),
                 GearColor(name: "Forge Grey 锻造灰", hex: "#4A4F55")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0679/7882/1782/files/product-image-1364853.jpg?v=1790781326",
             officialURL: "https://www.patagonia.com/product/mens-r2-techface-jacket/83625.html",
             keywords: ["r2 techface", "r2", "立领", "巴塔", "抓绒", "中层"],
             summary: "无帽立领版 R2 TechFace，塞进硬壳领口完全不打架，通勤利落。"
@@ -621,6 +627,7 @@ public enum GearCatalogService {
                 GearColor(name: "Thermal Blue 冰河蓝", hex: "#6CA6CD"),
                 GearColor(name: "Clement Blue", hex: "#507898")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0718/9145/2185/files/217502930_1.jpg?v=1790872301",
             officialURL: "https://www.patagonia.com/product/mens-houdini-windbreaker-jacket/24142.html",
             keywords: ["houdini", "皮肤衣", "风衣", "超轻", "105g", "巴塔", "越野跑"],
             summary: "仅 105g 可塞进胸袋挂钥匙扣，春夏防风防晒防阵雨常备皮肤衣。"
@@ -647,6 +654,7 @@ public enum GearCatalogService {
                 GearColor(name: "Navy Blue 藏青", hex: "#22314A"),
                 GearColor(name: "Pine Needle Green 松针绿", hex: "#3B4A3E")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/1213/2346/files/patagonia-down-sweater-hoodie-treeline-green_01_portrait.jpg?v=1797596888",
             officialURL: "https://www.patagonia.com/product/mens-down-sweater-hoody/84702.html",
             keywords: ["down sweater", "排骨羽绒", "800蓬", "巴塔", "羽绒服"],
             summary: "巴塔经典 800 蓬排骨羽绒，轻盈耐穿，环保渔网面料抗撕裂。"
@@ -674,6 +682,7 @@ public enum GearCatalogService {
                 GearColor(name: "Tidepool Blue 潮池蓝", hex: "#4A6E96"),
                 GearColor(name: "Basin Green 松林绿", hex: "#3F5446")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/1213/2346/files/patagonia-baggies-naturals-shorts-melt-away-still-blue_01_portrait.jpg?v=1797596461",
             officialURL: "https://www.patagonia.com/product/mens-baggies-shorts-5-inch/57022.html",
             keywords: ["baggies", "短裤", "巴塔", "速干", "沙滩裤", "夏季"],
             summary: "水陆两栖夏日神裤，速干耐磨，山系露营与日常休闲出镜率拉满。"
@@ -700,6 +709,7 @@ public enum GearCatalogService {
                 GearColor(name: "海魂藏青", hex: "#22314A"),
                 GearColor(name: "骨白米", hex: "#DFD7C8")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/1213/2346/files/patagonia-better-sweater-fleece-jacket-black_01_portrait.jpg?v=1797595426",
             officialURL: "https://www.patagonia.com/product/mens-better-sweater-quarter-zip-fleece/25523.html",
             keywords: ["抓绒", "半拉链", "巴塔", "better sweater", "针织抓绒"],
             summary: "外层似毛衣、内里是温暖抓绒，兼具山系与轻商务质感。"
@@ -726,6 +736,7 @@ public enum GearCatalogService {
                 GearColor(name: "曜石黑", hex: "#1C1E22"),
                 GearColor(name: "海魂藏青", hex: "#22314A")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/1213/2346/files/patagonia-torrentshell-3l-jacket-black_01_portrait.jpg?v=1797595425",
             officialURL: "https://www.patagonia.com/product/mens-torrentshell-3l-rain-jacket/85241.html",
             keywords: ["雨衣", "冲锋衣", "硬壳", "巴塔", "h2no", "性价比"],
             summary: "性价比极高的 3L 防水硬壳，可塞进口袋便携防暴雨。"
@@ -752,6 +763,7 @@ public enum GearCatalogService {
                 GearColor(name: "铁锈橙", hex: "#C25934"),
                 GearColor(name: "曜石黑", hex: "#1C1E22")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0718/9145/2185/files/217089914_1.jpg?v=1774432909",
             keywords: ["棉服", "p棉", "primaloft", "巴塔", "nano puff"],
             summary: "经典格纹 P 棉夹克，防风轻便、自收纳体积小巧。"
         ),
@@ -779,6 +791,7 @@ public enum GearCatalogService {
                 GearColor(name: "深棕咖啡", hex: "#543D30"),
                 GearColor(name: "军绿橄榄", hex: "#4F5A41")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/1213/2346/files/the-north-face-1996-retro-nuptse-jacket-tnf-black-aw25_01_portrait.jpg?v=1797867229",
             keywords: ["羽绒服", "1996", "北面", "nuptse", "700蓬"],
             summary: "复古面包廓形 700 蓬鹅绒服，北方严寒街头常青树。"
         ),
@@ -804,6 +817,7 @@ public enum GearCatalogService {
                 GearColor(name: "炭岩灰", hex: "#434852"),
                 GearColor(name: "海魂藏青", hex: "#22314A")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/4550723605823_01_org_c215a6bb-cf9b-4855-bdf8-c669ddd4aa5c.jpg?v=1787957258",
             keywords: ["迪桑特", "水泽", "羽绒", "防水羽绒", "allterrain"],
             summary: "日本匠心热压无车缝防水羽绒，兼顾商务极简与暴雪防护。"
         ),
@@ -829,6 +843,7 @@ public enum GearCatalogService {
                 GearColor(name: "骨白米", hex: "#DFD7C8"),
                 GearColor(name: "雾影灰", hex: "#8B93A1")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0094/2252/files/SALL45416900SalomonXT-6GTXBlackBlackAsphalt_51.jpg?v=1789059630",
             officialURL: "https://www.salomon.com/en-us/shop/product/xt-6-gore-tex-lg9153.html",
             keywords: ["鞋", "萨洛蒙", "xt-6", "xt6", "gtx", "防水鞋", "山系"],
             summary: "山系穿搭神鞋防水版，暴雨踩水不湿袜，抓地与颜值兼备。"
@@ -855,6 +870,7 @@ public enum GearCatalogService {
                 GearColor(name: "曜石黑", hex: "#1C1E22"),
                 GearColor(name: "海魂藏青", hex: "#22314A")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0214/7974/products/Sneaker-Politics-NB-990V6Grey-131-111152WB-1.jpg?v=1681853810",
             keywords: ["元祖灰", "990v6", "nb", "慢跑鞋", "通勤鞋"],
             summary: "脚感天花板美产元祖灰，百搭一切裤型；注意翻毛皮怕大雨。"
         ),
@@ -880,6 +896,7 @@ public enum GearCatalogService {
                 GearColor(name: "曜石黑", hex: "#1C1E22"),
                 GearColor(name: "军绿橄榄", hex: "#4F5A41")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0214/7974/files/AURORA_HV8116-400_PHSLH000-2000.jpg?v=1775595605",
             keywords: ["跑鞋", "越野", "防水", "nike", "飞马", "gtx"],
             summary: "雨天慢跑与湿滑通勤好搭档，轻弹包裹感出色。"
         ),
@@ -905,6 +922,7 @@ public enum GearCatalogService {
                 GearColor(name: "曜石黑", hex: "#1C1E22"),
                 GearColor(name: "军绿橄榄", hex: "#4F5A41")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0718/9145/2185/files/242423925_OS.jpg?v=1714386668",
             keywords: ["hoka", "vibram", "徒步鞋", "厚底", "gtx", "防水"],
             summary: "Vibram 黄金大底配厚底缓震，重装徒步与湿滑路面利器。"
         ),
@@ -933,6 +951,7 @@ public enum GearCatalogService {
                 GearColor(name: "雾影灰", hex: "#8B93A1"),
                 GearColor(name: "军绿橄榄", hex: "#4F5A41")
             ],
+            imageURL: "https://image.uniqlo.com/UQ/ST3/us/imagesgoods/424873/item/usgoods_10_424873_3x4.jpg",
             keywords: ["短袖", "t恤", "打底", "白t", "优衣库", "u系列"],
             summary: "版型硬挺百搭不透肉，叠穿打底与夏日单穿神级耗材。"
         ),
@@ -958,6 +977,7 @@ public enum GearCatalogService {
                 GearColor(name: "炭岩灰", hex: "#434852"),
                 GearColor(name: "海魂藏青", hex: "#22314A")
             ],
+            imageURL: "https://image.uniqlo.com/UQ/ST3/us/imagesgoods/465755/item/usgoods_15_465755_3x4.jpg",
             keywords: ["airism", "凉感", "速干", "短袖", "优衣库", "夏季"],
             summary: "湿热盛夏救星，凉感排汗不黏身，性价比极高。"
         ),
@@ -983,6 +1003,7 @@ public enum GearCatalogService {
                 GearColor(name: "海魂藏青", hex: "#22314A"),
                 GearColor(name: "炭岩灰", hex: "#434852")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0718/9145/2185/files/239051941_1_4f21132f-446e-47da-893f-d924ee2e1b33.jpg?v=1795536908",
             keywords: ["美利奴", "羊毛打底", "贴身层", "防臭", "merino", "徒步"],
             summary: "湿态保暖且多日连穿无异味，长途差旅与徒步灵魂贴身层。"
         ),
@@ -1008,6 +1029,7 @@ public enum GearCatalogService {
                 GearColor(name: "炭岩灰", hex: "#434852"),
                 GearColor(name: "冰川白", hex: "#ECEEF1")
             ],
+            imageURL: "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/478634/item/goods_01_478634_3x4.jpg",
             keywords: ["保暖内衣", "heattech", "秋衣", "优衣库", "冬季"],
             summary: "冬季轻薄锁温打底，避免穿成米其林。"
         ),
@@ -1033,6 +1055,7 @@ public enum GearCatalogService {
                 GearColor(name: "冰河蓝", hex: "#6CA6CD"),
                 GearColor(name: "鼠尾草绿", hex: "#7F9382")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/4548076939160_org.jpg?v=1767214148",
             keywords: ["衬衫", "牛津纺", "muji", "无印良品", "通勤"],
             summary: "干净耐看的日系通勤基础衬衫，单穿叠穿都体面。"
         ),
@@ -1058,6 +1081,7 @@ public enum GearCatalogService {
                 GearColor(name: "骨白米", hex: "#DFD7C8"),
                 GearColor(name: "深棕咖啡", hex: "#543D30")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0556/8066/3742/files/4550723200189_org_8d457a99-80a6-43e2-93de-0863431f3b89.jpg?v=1786039354",
             keywords: ["毛衣", "针织", "cos", "极简", "商务"],
             summary: "细腻垂感精纺毛衣，约会与商务会议高质感中层。"
         ),
@@ -1083,6 +1107,7 @@ public enum GearCatalogService {
                 GearColor(name: "深棕咖啡", hex: "#543D30"),
                 GearColor(name: "荒漠卡其", hex: "#B59C78")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0094/2252/files/KHM010465-413-FRONT.jpg?v=1701308749",
             keywords: ["大衣", "羊毛", "呢子", "cos", "通勤", "约会"],
             summary: "气场满分剪裁长款大衣，干爽冬日商务与约会利器。"
         ),
@@ -1108,6 +1133,7 @@ public enum GearCatalogService {
                 GearColor(name: "军绿橄榄", hex: "#4F5A41"),
                 GearColor(name: "曜石黑", hex: "#1C1E22")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0060/2030/0890/files/Gramicci-G102-OGT_BROWNPIGMENT_1_8e6f5a7d-b2a6-4334-8e28-8ec3a140ade5.jpg?v=1787245821",
             keywords: ["攀岩裤", "gramicci", "工装裤", "卡其裤", "山系"],
             summary: "自带织带腰带与 180° 开胯剪裁，山系男孩衣柜常备神裤。"
         ),
@@ -1133,6 +1159,7 @@ public enum GearCatalogService {
                 GearColor(name: "海魂藏青", hex: "#22314A"),
                 GearColor(name: "曜石黑", hex: "#1C1E22")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0094/2252/files/LEV50155-0100-Detail.jpg?v=1792440027",
             keywords: ["牛仔裤", "501", "levis", "丹宁", "直筒"],
             summary: "越穿越贴身的经典直筒丹宁，极耐造、极低耐久衰减。"
         ),
@@ -1158,6 +1185,7 @@ public enum GearCatalogService {
                 GearColor(name: "军绿橄榄", hex: "#4F5A41"),
                 GearColor(name: "曜石黑", hex: "#1C1E22")
             ],
+            imageURL: "https://image.uniqlo.com/UQ/ST3/us/imagesgoods/477753/item/usgoods_31_477753_3x4.jpg",
             keywords: ["短裤", "速干", "运动裤", "夏天", "优衣库"],
             summary: "闷热夏季通勤运动必备，轻量不粘腿。"
         ),
@@ -1183,6 +1211,7 @@ public enum GearCatalogService {
                 GearColor(name: "铁锈橙", hex: "#C25934"),
                 GearColor(name: "雾影灰", hex: "#8B93A1")
             ],
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000006756-Bird-Head-Toque-Blurple-Kasumi-Front-View.jpg",
             keywords: ["冷帽", "针织帽", "始祖鸟", "保暖帽"],
             summary: "冬日防风保暖又能提亮全身造型的始祖鸟经典小配件。"
         ),
@@ -1208,6 +1237,7 @@ public enum GearCatalogService {
                 GearColor(name: "荒漠卡其", hex: "#B59C78"),
                 GearColor(name: "海魂藏青", hex: "#22314A")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0718/9145/2185/files/893209941_1.jpg?v=1764851564",
             keywords: ["帽子", "鸭舌帽", "防晒帽", "montbell", "速干"],
             summary: "仅 62g 可折叠塞裤兜，防晒防毛毛雨一把抓。"
         ),
@@ -1233,6 +1263,7 @@ public enum GearCatalogService {
                 GearColor(name: "勃艮第红", hex: "#6E2630"),
                 GearColor(name: "荒漠卡其", hex: "#B59C78")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/1213/2346/files/carhartt-wip-clan-scarf-angelite_01_portrait.jpg?v=1797592081",
             keywords: ["围巾", "羊毛", "acne", "保暖", "约会"],
             summary: "全身黑灰时围一条低饱和彩围巾，立刻点亮冬日氛围。"
         ),
@@ -1257,6 +1288,7 @@ public enum GearCatalogService {
                 GearColor(name: "曜石黑", hex: "#1C1E22"),
                 GearColor(name: "深棕咖啡", hex: "#543D30")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0094/2252/files/RBN0RW4011-601SSB50-Detail.jpg?v=1793733740",
             keywords: ["墨镜", "太阳镜", "防晒", "rayban", "雷朋"],
             summary: "高紫外线晴天出行护眼同时提升面部线条感。"
         ),
@@ -1282,6 +1314,7 @@ public enum GearCatalogService {
                 GearColor(name: "曜石黑", hex: "#1C1E22"),
                 GearColor(name: "荒漠卡其", hex: "#B59C78")
             ],
+            imageURL: "https://cdn.shopify.com/s/files/1/0379/3197/files/Indie111175_hummus-10.jpg?v=1713441857",
             keywords: ["斜挎包", "邮差包", "神秘农场", "包"],
             summary: "轻出行黄金尺寸，塞雨伞/水壶/微单刚好合适。"
         )

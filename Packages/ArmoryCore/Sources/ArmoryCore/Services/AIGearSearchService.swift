@@ -596,7 +596,7 @@ public enum AIGearSearchService {
         )
     }
 
-    /// 尝试从装备的官网链接补充拉取商品主图与全量官方配色（失败或遇反爬时静默回退到本地百科图）
+    /// 尝试从装备的官网链接补充拉取商品主图与全量官方配色；若官网售罄/404，自动回退到本地百科与授权户外店商品库
     public static func enrichImageFromOfficialURL(for item: GearItem, session: URLSession = .shared) async -> GearItem {
         var updated = item
         if let urlStr = updated.sourceURL, !urlStr.isEmpty,
@@ -606,14 +606,13 @@ public enum AIGearSearchService {
             }
             if let fetchedColors = parsed.suggestedItem.officialColors, !fetchedColors.isEmpty {
                 updated.officialColors = fetchedColors
-                // 若官网抓到了更精准的配色图，同步给当前主色
                 if let match = fetchedColors.first(where: { $0.name.localizedCaseInsensitiveContains(updated.primaryColor.name) || updated.primaryColor.name.localizedCaseInsensitiveContains($0.name) }) {
                     updated.primaryColor = match
                     if let img = match.imageURL { updated.remoteImageURL = img }
                 }
             }
         }
-        // 兜底：若仍无图，检查本地百科是否已有对应官方图
+        // 兜底 1：检查本地百科是否已有对应官方图
         if updated.remoteImageURL == nil {
             let hits = GearCatalogService.search(query: updated.name)
             if let hit = hits.first, let catalogImg = hit.imageURL ?? hit.defaultColors.first?.imageURL {
@@ -623,7 +622,75 @@ public enum AIGearSearchService {
                 }
             }
         }
+        // 兜底 2：官网售罄或冷门型号时，向授权户外/服饰零售商公开商品接口做严格标题匹配拉图
+        if updated.remoteImageURL == nil {
+            if let img = await searchAuthorizedStoreImage(brand: updated.brand, name: updated.name, session: session) {
+                updated.remoteImageURL = img
+            }
+        }
         return updated
+    }
+
+    private struct ShopifySuggestResponse: Decodable {
+        struct Resources: Decodable {
+            struct Results: Decodable {
+                struct Product: Decodable {
+                    struct FeaturedImage: Decodable { let url: String? }
+                    let title: String?
+                    let image: String?
+                    let featured_image: FeaturedImage?
+                }
+                let products: [Product]?
+            }
+            let results: Results?
+        }
+        let resources: Resources?
+    }
+
+    private static func searchAuthorizedStoreImage(brand: String, name: String, session: URLSession) async -> String? {
+        let englishBrand = brand.components(separatedBy: " ").first(where: { $0.range(of: "[A-Za-z]", options: .regularExpression) != nil }) ?? ""
+        let query = [englishBrand, name].filter { !$0.isEmpty }.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty,
+              let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+            return nil
+        }
+
+        // 提取有效英文/数字关键词做严格标题匹配，防止拿到无关图片
+        let tokens = name.lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { $0.count >= 2 && !["men", "mens", "women", "womens", "the", "jacket", "hoody", "hoodie", "pant", "shirt"].contains($0) }
+
+        let stores = [
+            "www.outsidersstore.com",
+            "www.urbanindustry.co.uk",
+            "www.evo.com",
+            "kith.com",
+            "sneakerpolitics.com",
+            "www.suburban.com.hk"
+        ]
+
+        for host in stores {
+            guard let url = URL(string: "https://\(host)/search/suggest.json?q=\(encoded)&resources%5Btype%5D=product&resources%5Blimit%5D=5") else { continue }
+            var req = URLRequest(url: url, timeoutInterval: 5)
+            req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", forHTTPHeaderField: "User-Agent")
+            guard let (data, resp) = try? await session.data(for: req),
+                  let http = resp as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode),
+                  let decoded = try? JSONDecoder().decode(ShopifySuggestResponse.self, from: data),
+                  let products = decoded.resources?.results?.products else {
+                continue
+            }
+            for product in products {
+                let title = (product.title ?? "").lowercased()
+                let matchesAll = tokens.isEmpty ? !title.isEmpty : tokens.allSatisfy { title.contains($0) }
+                guard matchesAll else { continue }
+                if var img = product.image ?? product.featured_image?.url, !img.isEmpty {
+                    if img.hasPrefix("//") { img = "https:" + img }
+                    if img.hasPrefix("https://") { return img }
+                }
+            }
+        }
+        return nil
     }
 
     // MARK: - Helpers
