@@ -218,7 +218,7 @@ struct GearDetailView: View {
             }
             DurabilityBar(percentage: item.durabilityPercentage, height: 8, showLabel: true)
             HStack {
-                metricBox(title: "累计穿着", value: "\(item.wearCount) 次")
+                metricBox(title: "持续持有", value: item.ownedDurationText)
                 metricBox(title: "距上次清洗", value: "\(item.wearsSinceWash)/\(item.washIntervalWears) 次", highlight: item.needsWash)
                 metricBox(title: "材质", value: item.material.displayName)
             }
@@ -237,27 +237,30 @@ struct GearDetailView: View {
     private func economyCard(_ item: GearItem) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("经济价值与回本")
+                Text("购入档案与持续时间")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(RPGTheme.textPrimary)
                 Spacer()
-                Text(item.breakEvenProgress >= 1.0 ? "已回本 🎉" : "回本进度 \(Int((item.breakEvenProgress * 100).rounded()))%")
+                Text("已持有 \(item.ownedDurationText)")
                     .font(.system(size: 11, weight: .bold).monospacedDigit())
-                    .foregroundStyle(item.breakEvenProgress >= 1.0 ? RPGTheme.accentEmerald : RPGTheme.accentGold)
+                    .foregroundStyle(RPGTheme.accentCyan)
             }
             HStack {
                 metricBox(title: "实付价格", value: ArmoryFormat.currency(item.purchasePrice, code: item.currency))
-                metricBox(title: "单次成本 CPW", value: ArmoryFormat.cny(item.costPerWearCNY))
                 metricBox(title: "购入时间", value: ArmoryFormat.shortDate(item.purchaseDate))
+                metricBox(title: "持续时长", value: item.ownedDurationText)
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
-                    Capsule().fill(item.breakEvenProgress >= 1.0 ? RPGTheme.accentEmerald : RPGTheme.accentGold)
-                        .frame(width: geo.size.width * CGFloat(item.breakEvenProgress))
+            if !item.purchaseChannel.isEmpty {
+                HStack(spacing: 6) {
+                    Image(systemName: "mappin.and.ellipse")
+                        .font(.system(size: 11))
+                        .foregroundStyle(RPGTheme.accentGold)
+                    Text("购入地点：\(item.purchaseChannel)")
+                        .font(.system(size: 12))
+                        .foregroundStyle(RPGTheme.textSecondary)
                 }
+                .padding(.top, 2)
             }
-            .frame(height: 6)
         }
         .padding(14)
         .rpgCard()

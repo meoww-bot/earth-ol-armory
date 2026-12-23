@@ -196,6 +196,11 @@ public enum AIGearSearchService {
         let error: Inner?
     }
 
+    private struct DraftColor: Decodable {
+        let name: String
+        let hex: String
+    }
+
     private struct Draft: Decodable {
         let name: String
         let brand: String?
@@ -211,6 +216,11 @@ public enum AIGearSearchService {
         let versatility: Int?
         let minC: Double?
         let maxC: Double?
+        let primaryColorName: String?
+        let primaryColorHex: String?
+        let availableColors: [DraftColor]?
+        let officialURL: String?
+        let imageURL: String?
         let summary: String?
     }
 
@@ -331,7 +341,13 @@ public enum AIGearSearchService {
         }
 
         let prompt = """
-        Return only a JSON object describing the requested clothing or gear. Use keys name, brand, modelCode, fabricDetail, weightGrams, retailPriceCNY, warmth, waterproof, windproof, breathability, mobility, versatility, minC, maxC, summary. Scores are integers 0-100, temperatures are Celsius, and retailPriceCNY is an approximate CNY retail price. Use null for unknown values. Do not invent a weight. Write summary in concise Chinese.
+        Return only a JSON object describing the requested clothing or gear. Use keys:
+        name, brand, modelCode, fabricDetail, weightGrams, retailPriceCNY, warmth, waterproof, windproof, breathability, mobility, versatility, minC, maxC, primaryColorName, primaryColorHex, availableColors, officialURL, imageURL, summary.
+        - Scores are integers 0-100, temperatures are Celsius, retailPriceCNY is approximate CNY retail price.
+        - primaryColorName and primaryColorHex must match the official colorway (if user specified a color in query, pick that colorway; otherwise pick the iconic official flagship colorway, e.g. "Black 曜石黑" "#1C1E22" or "Forage 军绿" "#4B5644").
+        - availableColors is an array of 3-6 real official colorways for this model, each {"name": "OfficialName 中文色名", "hex": "#RRGGBB"}.
+        - officialURL is the real official product page URL if known (or null). imageURL is a direct product image URL only if known with certainty (otherwise null, do not invent broken URLs).
+        - Use null for unknown values. Do not invent a weight. Write summary in concise Chinese.
         """
 
         let rawContent: String
@@ -458,6 +474,39 @@ public enum AIGearSearchService {
             from: [query, draft.name, draft.brand ?? "", draft.fabricDetail ?? ""].joined(separator: " "),
             priceCNY: draft.retailPriceCNY
         )
+        let officialColors: [GearColor] = (draft.availableColors ?? []).compactMap { entry in
+            let trimmedName = entry.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedName.isEmpty else { return nil }
+            return GearColor(name: trimmedName, hex: entry.hex)
+        }
+
+        let primaryColor: GearColor
+        if let hex = draft.primaryColorHex, !hex.trimmingCharacters(in: .whitespaces).isEmpty {
+            let colorName = draft.primaryColorName?.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let colorName, !colorName.isEmpty {
+                primaryColor = GearColor(name: colorName, hex: hex)
+            } else {
+                primaryColor = GearColor.closestNamed(toHex: hex)
+            }
+        } else if let firstOfficial = officialColors.first {
+            primaryColor = firstOfficial
+        } else {
+            primaryColor = inferred.inferredColor ?? GearColor(name: "曜石黑", hex: "#1C1E22")
+        }
+
+        let mergedOfficialColors: [GearColor]?
+        if !officialColors.isEmpty {
+            let hasPrimary = officialColors.contains { $0.hex.caseInsensitiveCompare(primaryColor.hex) == .orderedSame }
+            mergedOfficialColors = hasPrimary ? officialColors : [primaryColor] + officialColors
+        } else {
+            mergedOfficialColors = nil
+        }
+
+        let cleanOfficialURL = draft.officialURL?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let validOfficialURL = (cleanOfficialURL?.hasPrefix("http") == true) ? cleanOfficialURL : nil
+        let cleanImageURL = draft.imageURL?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let validImageURL = (cleanImageURL?.hasPrefix("http") == true) ? cleanImageURL : nil
+
         let price = max(0, draft.retailPriceCNY ?? 0)
         return GearItem(
             name: draft.name,
@@ -465,7 +514,9 @@ public enum AIGearSearchService {
             modelCode: draft.modelCode ?? "",
             slot: inferred.slot,
             rarity: inferred.rarity,
-            primaryColor: inferred.inferredColor ?? GearColor(name: "曜石黑", hex: "#1C1E22"),
+            primaryColor: primaryColor,
+            officialColors: mergedOfficialColors,
+            remoteImageURL: validImageURL,
             stats: GearStats(
                 warmth: draft.warmth ?? inferred.stats.warmth,
                 waterproof: draft.waterproof ?? inferred.stats.waterproof,
@@ -488,8 +539,24 @@ public enum AIGearSearchService {
             purchasePrice: price,
             retailPrice: price > 0 ? price : nil,
             currency: .CNY,
+            sourceURL: validOfficialURL,
             notes: draft.summary ?? ""
         )
+    }
+
+    /// 尝试从装备的官网链接补充拉取商品主图（失败或遇反爬时静默忽略，不阻塞录入）
+    public static func enrichImageFromOfficialURL(for item: GearItem, session: URLSession = .shared) async -> GearItem {
+        guard item.remoteImageURL == nil,
+              let urlStr = item.sourceURL,
+              !urlStr.isEmpty else {
+            return item
+        }
+        var updated = item
+        if let parsed = try? await ProductURLParser.fetchAndParse(urlString: urlStr, session: session),
+           let img = parsed.imageURL, !img.isEmpty {
+            updated.remoteImageURL = img
+        }
+        return updated
     }
 
     // MARK: - Helpers

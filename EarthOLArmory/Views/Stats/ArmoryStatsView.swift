@@ -97,7 +97,7 @@ struct ArmoryStatsView: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             kpiCard("装备库总值", ArmoryFormat.cny(summary.totalValueCNY), "含保养累计投入", RPGTheme.accentGold)
             kpiCard("总战力评分", "\(summary.totalPowerScore)", "\(summary.activeItems) 件现役装备", RPGTheme.accentViolet)
-            kpiCard("总穿着次数", "\(summary.totalWearCount) 次", "平均 CPW \(ArmoryFormat.cny(summary.averageCPWCNY))", RPGTheme.accentCyan)
+            kpiCard("平均持有时长", "\(summary.averageOwnedDays) 天", summary.longestOwnedItem.map { "最长 \($0.ownedDurationText)" } ?? "暂无装备", RPGTheme.accentCyan)
             kpiCard("平均耐久度", "\(Int(summary.averageDurability.rounded()))%", "\(summary.needsWashCount) 件待清洗", RPGTheme.accentEmerald)
         }
     }
@@ -140,14 +140,14 @@ struct ArmoryStatsView: View {
                 }
             }
 
-            if let valueKing = summary.bestValueItem {
+            if let longest = summary.longestOwnedItem {
                 HStack(spacing: 12) {
-                    GearThumbnailView(item: valueKing, size: 46, cornerRadius: 10)
+                    GearThumbnailView(item: longest, size: 46, cornerRadius: 10)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("回本 MVP · \(ArmoryFormat.cny(valueKing.costPerWearCNY))/次")
+                        Text("服役最久 · \(longest.ownedDurationText)")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundStyle(RPGTheme.accentEmerald)
-                        Text("\(valueKing.displayTitle)（已穿 \(valueKing.wearCount) 次）")
+                        Text(longest.displayTitle + (longest.purchaseChannel.isEmpty ? "" : " · \(longest.purchaseChannel)"))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(RPGTheme.textPrimary)
                     }

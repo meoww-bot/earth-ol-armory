@@ -137,7 +137,7 @@ struct OnboardingView: View {
                     Text("像看 RPG 装备一样看衣服")
                         .font(.system(size: 22, weight: .heavy))
                         .foregroundStyle(RPGTheme.textPrimary)
-                    Text("六维战斗属性、特殊词条、耐久度、温区与 CPW 一目了然")
+                    Text("六维战斗属性、特殊词条、耐久度、温区与持有时长一目了然")
                         .font(.system(size: 12))
                         .foregroundStyle(RPGTheme.textSecondary)
                         .multilineTextAlignment(.center)
@@ -166,9 +166,9 @@ struct OnboardingView: View {
                     HStack {
                         previewPill("实付 \(ArmoryFormat.cny(heroItem.purchasePrice))", color: RPGTheme.textPrimary)
                         Spacer()
-                        previewPill("已穿 \(heroItem.wearCount) 次", color: RPGTheme.accentEmerald)
+                        previewPill("持续 \(heroItem.ownedDurationText)", color: RPGTheme.accentEmerald)
                         Spacer()
-                        previewPill("CPW \(ArmoryFormat.cny(heroItem.costPerWearCNY))/次", color: RPGTheme.accentGold)
+                        previewPill(heroItem.purchaseChannel.isEmpty ? "专柜购入" : heroItem.purchaseChannel, color: RPGTheme.accentGold)
                     }
                 }
                 .padding(16)

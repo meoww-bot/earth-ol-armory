@@ -54,7 +54,7 @@ struct CatalogSearchView: View {
                     Section(trimmedQuery.isEmpty ? "本地百科速查 (\(results.count))" : "本地百科匹配 (\(results.count))") {
                         ForEach(results) { entry in
                             Button {
-                                draftToConfirm = entry.toGearItem()
+                                Task { await openDraftWithImage(entry.toGearItem()) }
                             } label: {
                                 catalogRow(entry)
                             }
@@ -231,10 +231,19 @@ struct CatalogSearchView: View {
         defer { isAISearching = false }
         do {
             let draft = try await AIGearSearchService.searchGear(query: trimmedQuery, config: aiConfig)
-            draftToConfirm = draft
+            await openDraftWithImage(draft)
         } catch {
             aiError = error.localizedDescription
         }
+    }
+
+    private func openDraftWithImage(_ base: GearItem) async {
+        var enriched = await AIGearSearchService.enrichImageFromOfficialURL(for: base)
+        if let imgURL = enriched.remoteImageURL,
+           let savedFile = await ImageStorage.downloadAndSave(from: imgURL) {
+            enriched.imageFileName = savedFile
+        }
+        draftToConfirm = enriched
     }
 
     private func catalogRow(_ entry: GearCatalogEntry) -> some View {

@@ -27,6 +27,7 @@ public struct ArmorySummary: Equatable, Sendable {
     public let totalValueCNY: Double
     public let totalWearCount: Int
     public let averageCPWCNY: Double
+    public let averageOwnedDays: Int
     public let averageDurability: Double
     public let totalPowerScore: Int
     public let needsWashCount: Int
@@ -35,6 +36,7 @@ public struct ArmorySummary: Equatable, Sendable {
     public let slotCounts: [GearSlot: Int]
     public let colorFamilyCounts: [ColorFamily: Int]
     public let bestValueItem: GearItem?
+    public let longestOwnedItem: GearItem?
     public let highestPowerItem: GearItem?
 }
 
@@ -108,7 +110,9 @@ public final class ArmoryStore {
         }
 
         let bestValue = items.filter { $0.wearCount > 0 }.min { $0.costPerWearCNY < $1.costPerWearCNY }
+        let longestOwned = active.max { $0.ownedDays < $1.ownedDays }
         let highestPower = active.max { $0.powerScore < $1.powerScore }
+        let avgOwned = active.isEmpty ? 0 : active.reduce(0) { $0 + $1.ownedDays } / active.count
 
         return ArmorySummary(
             totalItems: items.count,
@@ -116,6 +120,7 @@ public final class ArmoryStore {
             totalValueCNY: totalValue,
             totalWearCount: totalWears,
             averageCPWCNY: avgCPW,
+            averageOwnedDays: avgOwned,
             averageDurability: avgDur,
             totalPowerScore: totalPower,
             needsWashCount: active.filter(\.needsWash).count,
@@ -124,6 +129,7 @@ public final class ArmoryStore {
             slotCounts: slotCounts,
             colorFamilyCounts: colorCounts,
             bestValueItem: bestValue,
+            longestOwnedItem: longestOwned,
             highestPowerItem: highestPower
         )
     }

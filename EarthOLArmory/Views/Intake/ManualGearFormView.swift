@@ -21,6 +21,7 @@ struct ManualGearFormView: View {
     @State private var material: MaterialCategory = .goreTex
     @State private var fabricDetail = ""
     @State private var primaryColor: GearColor = GearColor(name: "曜石黑", hex: "#1C1E22")
+    @State private var officialColors: [GearColor] = []
     @State private var size = "M"
     @State private var weightText = ""
     @State private var storageLocation = "主衣柜"
@@ -39,13 +40,12 @@ struct ManualGearFormView: View {
     @State private var tempMinC: Double = 8
     @State private var tempMaxC: Double = 22
 
-    // 耐久与价格
+    // 耐久、购入地点与价格
     @State private var durability: Double = 100
-    @State private var wearCountText = "0"
     @State private var purchasePriceText = ""
     @State private var currency: CurrencyCode = .CNY
     @State private var purchaseDate = Date()
-    @State private var targetCPWText = "20"
+    @State private var purchaseLocation = ""
 
     // 词条/场景/风格
     @State private var selectedPerks: Set<GearPerk> = []
@@ -59,6 +59,9 @@ struct ManualGearFormView: View {
     @State private var remoteImageURL: String?
     @State private var showCamera = false
     @State private var showNoCameraAlert = false
+    @State private var showImageURLAlert = false
+    @State private var imageURLInput = ""
+    @State private var isDownloadingImage = false
     @State private var didLoadInitial = false
 
     var body: some View {
@@ -124,6 +127,17 @@ struct ManualGearFormView: View {
         } message: {
             Text("模拟器无法调用物理摄像头，请点击「从相册选择」导入照片。")
         }
+        .alert("粘贴装备图片链接", isPresented: $showImageURLAlert) {
+            TextField("https://...", text: $imageURLInput)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+            Button("取消", role: .cancel) {}
+            Button("下载图片") {
+                Task { await downloadImageFromInput() }
+            }
+        } message: {
+            Text("可直接粘贴官网或电商商品图链接，将自动下载并提取主色。")
+        }
     }
 
     private var photoSection: some View {
@@ -171,7 +185,27 @@ struct ManualGearFormView: View {
                             .foregroundStyle(RPGTheme.accentCyan)
                     }
 
-                    Text("上传后将自动采样衣物主色调")
+                    HStack(spacing: 12) {
+                        Button {
+                            imageURLInput = remoteImageURL ?? ""
+                            showImageURLAlert = true
+                        } label: {
+                            Label(isDownloadingImage ? "下载中..." : "图片链接", systemImage: "link")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(RPGTheme.accentEmerald)
+                        }
+                        .disabled(isDownloadingImage)
+
+                        if let searchURL = imageSearchURL {
+                            Link(destination: searchURL) {
+                                Label("搜官图 ↗", systemImage: "safari")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(RPGTheme.accentViolet)
+                            }
+                        }
+                    }
+
+                    Text("上传或粘贴图片后将自动采样主色调")
                         .font(.system(size: 10))
                         .foregroundStyle(RPGTheme.textMuted)
                 }
@@ -244,7 +278,7 @@ struct ManualGearFormView: View {
     }
 
     private var colorSection: some View {
-        Section("装备主色调（用于智能配色）") {
+        Section("装备配色（与官方配色一致）") {
             HStack {
                 ColorSwatchBadge(color: primaryColor)
                 Spacer()
@@ -254,36 +288,64 @@ struct ManualGearFormView: View {
             }
             .listRowBackground(RPGTheme.bgCard)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(GearColor.presets) { preset in
-                        Button {
-                            primaryColor = preset
-                        } label: {
-                            VStack(spacing: 3) {
-                                Circle()
-                                    .fill(preset.swiftUIColor)
-                                    .frame(width: 28, height: 28)
-                                    .overlay(
-                                        Circle().strokeBorder(
-                                            primaryColor.hex == preset.hex ? RPGTheme.accentGold : .white.opacity(0.25),
-                                            lineWidth: primaryColor.hex == preset.hex ? 2.5 : 1
-                                        )
-                                    )
-                                Text(preset.name)
-                                    .font(.system(size: 9))
-                                    .foregroundStyle(RPGTheme.textSecondary)
-                                    .lineLimit(1)
+            if !officialColors.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("官方配色（点击切换）")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(RPGTheme.accentGold)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(officialColors) { color in
+                                colorCircleButton(color, width: 58)
                             }
-                            .frame(width: 44)
                         }
-                        .buttonStyle(.plain)
+                        .padding(.vertical, 4)
                     }
                 }
-                .padding(.vertical, 4)
+                .listRowBackground(RPGTheme.bgCard)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                if !officialColors.isEmpty {
+                    Text("更多通用色板")
+                        .font(.system(size: 10))
+                        .foregroundStyle(RPGTheme.textMuted)
+                }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(GearColor.presets) { preset in
+                            colorCircleButton(preset, width: 44)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
             }
             .listRowBackground(RPGTheme.bgCard)
         }
+    }
+
+    private func colorCircleButton(_ color: GearColor, width: CGFloat) -> some View {
+        Button {
+            primaryColor = color
+        } label: {
+            VStack(spacing: 3) {
+                Circle()
+                    .fill(color.swiftUIColor)
+                    .frame(width: 28, height: 28)
+                    .overlay(
+                        Circle().strokeBorder(
+                            primaryColor.hex.caseInsensitiveCompare(color.hex) == .orderedSame ? RPGTheme.accentGold : .white.opacity(0.25),
+                            lineWidth: primaryColor.hex.caseInsensitiveCompare(color.hex) == .orderedSame ? 2.5 : 1
+                        )
+                    )
+                Text(color.name)
+                    .font(.system(size: 9))
+                    .foregroundStyle(RPGTheme.textSecondary)
+                    .lineLimit(1)
+            }
+            .frame(width: width)
+        }
+        .buttonStyle(.plain)
     }
 
     private var statsSection: some View {
@@ -330,7 +392,7 @@ struct ManualGearFormView: View {
     }
 
     private var economySection: some View {
-        Section("耐久度、购入时间与价格") {
+        Section("耐久度、购入时间、地点与价格") {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text("当前耐久度")
@@ -361,24 +423,16 @@ struct ManualGearFormView: View {
                 .listRowBackground(RPGTheme.bgCard)
 
             HStack {
-                Text("已穿次数")
+                Text("已持续持有")
                 Spacer()
-                TextField("0", text: $wearCountText)
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 80)
+                Text(GearItem(name: "", slot: slot, purchaseDate: purchaseDate).ownedDurationText)
+                    .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(RPGTheme.accentCyan)
             }
             .listRowBackground(RPGTheme.bgCard)
 
-            HStack {
-                Text("目标单次成本 (¥)")
-                Spacer()
-                TextField("20", text: $targetCPWText)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 80)
-            }
-            .listRowBackground(RPGTheme.bgCard)
+            TextField("购入地点（如 上海太古里专柜 / 官网 / 东京）", text: $purchaseLocation)
+                .listRowBackground(RPGTheme.bgCard)
         }
     }
 
@@ -491,6 +545,7 @@ struct ManualGearFormView: View {
         material = item.material
         fabricDetail = item.fabricDetail
         primaryColor = item.primaryColor
+        officialColors = item.officialColors ?? []
         size = item.size
         weightText = item.weightGrams.map { "\($0)" } ?? ""
         storageLocation = item.storageLocation
@@ -505,11 +560,10 @@ struct ManualGearFormView: View {
         tempMinC = item.tempRange.minC
         tempMaxC = item.tempRange.maxC
         durability = item.durability
-        wearCountText = "\(item.wearCount)"
         purchasePriceText = item.purchasePrice > 0 ? String(format: "%.0f", item.purchasePrice) : ""
         currency = item.currency
         purchaseDate = item.purchaseDate
-        targetCPWText = String(format: "%.0f", item.targetCostPerWear)
+        purchaseLocation = item.purchaseChannel
         selectedPerks = Set(item.perks)
         selectedScenes = Set(item.scenes)
         selectedStyles = Set(item.styles)
@@ -534,6 +588,7 @@ struct ManualGearFormView: View {
             rarity: rarity,
             status: status,
             primaryColor: primaryColor,
+            officialColors: officialColors.isEmpty ? nil : officialColors,
             imageFileName: savedFileName,
             remoteImageURL: remoteImageURL,
             stats: GearStats(
@@ -555,7 +610,7 @@ struct ManualGearFormView: View {
             seasons: editingItem?.seasons ?? [.spring, .autumn],
             durability: durability,
             maxDurability: editingItem?.maxDurability ?? 100,
-            wearCount: Int(wearCountText) ?? 0,
+            wearCount: editingItem?.wearCount ?? 0,
             wearsSinceWash: editingItem?.wearsSinceWash ?? 0,
             lastWornDate: editingItem?.lastWornDate,
             lastWashedDate: editingItem?.lastWashedDate,
@@ -563,8 +618,8 @@ struct ManualGearFormView: View {
             purchasePrice: Double(purchasePriceText) ?? 0,
             retailPrice: editingItem?.retailPrice ?? draftItem?.retailPrice,
             currency: currency,
-            purchaseChannel: editingItem?.purchaseChannel ?? "",
-            targetCostPerWear: Double(targetCPWText) ?? 20,
+            purchaseChannel: purchaseLocation.trimmingCharacters(in: .whitespacesAndNewlines),
+            targetCostPerWear: editingItem?.targetCostPerWear ?? 20,
             sourceURL: sourceURL.isEmpty ? nil : sourceURL,
             storageLocation: storageLocation,
             notes: notes,
@@ -579,5 +634,36 @@ struct ManualGearFormView: View {
             viewModel.addGear(item)
         }
         onComplete()
+    }
+
+    private var imageSearchURL: URL? {
+        let keyword = [brand, name, primaryColor.name].filter { !$0.isEmpty }.joined(separator: " ")
+        guard !keyword.isEmpty,
+              let encoded = keyword.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+            return nil
+        }
+        return URL(string: "https://www.bing.com/images/search?q=\(encoded)")
+    }
+
+    private func downloadImageFromInput() async {
+        let trimmed = imageURLInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed) else { return }
+        isDownloadingImage = true
+        defer { isDownloadingImage = false }
+        do {
+            let (data, response) = try await URLSession.shared.data(from: url)
+            guard let http = response as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode),
+                  let image = UIImage(data: data) else { return }
+            await MainActor.run {
+                self.pickedImage = image
+                self.remoteImageURL = trimmed
+                if self.officialColors.isEmpty, let autoColor = ColorExtractor.extractDominantColor(from: image) {
+                    self.primaryColor = autoColor
+                }
+            }
+        } catch {
+            // 忽略网络错误，用户仍可手动从相册选择
+        }
     }
 }

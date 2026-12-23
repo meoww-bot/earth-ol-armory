@@ -16,7 +16,7 @@ struct ArmoryListView: View {
     enum SortOption: String, CaseIterable, Identifiable {
         case powerDesc = "战力从高到低"
         case durabilityAsc = "耐久从低到高"
-        case cpwAsc = "单次成本最低"
+        case ownedDesc = "持有时间最长"
         case priceDesc = "价格从高到低"
         case recent = "最新购入"
         var id: String { rawValue }
@@ -46,7 +46,7 @@ struct ArmoryListView: View {
         switch sortOption {
         case .powerDesc: result.sort { $0.powerScore > $1.powerScore }
         case .durabilityAsc: result.sort { $0.durabilityPercentage < $1.durabilityPercentage }
-        case .cpwAsc: result.sort { $0.costPerWearCNY < $1.costPerWearCNY }
+        case .ownedDesc: result.sort { $0.ownedDays > $1.ownedDays }
         case .priceDesc: result.sort { $0.priceInCNY > $1.priceInCNY }
         case .recent: result.sort { $0.purchaseDate > $1.purchaseDate }
         }

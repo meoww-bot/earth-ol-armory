@@ -68,6 +68,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
     // 外观与色彩
     public var primaryColor: GearColor
     public var secondaryColor: GearColor?
+    public var officialColors: [GearColor]?
     public var imageFileName: String?   // 本地保存的压缩图片文件名
     public var remoteImageURL: String?  // 官网导入时的图片链接
 
@@ -118,6 +119,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         status: GearStatus = .ready,
         primaryColor: GearColor = GearColor(name: "曜石黑", hex: "#1C1E22"),
         secondaryColor: GearColor? = nil,
+        officialColors: [GearColor]? = nil,
         imageFileName: String? = nil,
         remoteImageURL: String? = nil,
         stats: GearStats = GearStats(),
@@ -159,6 +161,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         self.status = status
         self.primaryColor = primaryColor
         self.secondaryColor = secondaryColor
+        self.officialColors = officialColors
         self.imageFileName = imageFileName
         self.remoteImageURL = remoteImageURL
         self.stats = stats
@@ -228,9 +231,24 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         return min(1.0, Double(wearCount) / targetWears)
     }
 
-    /// 距离上一次购入已持有天数
+    /// 距离购入已持有天数
     public var ownedDays: Int {
         max(1, Calendar.current.dateComponents([.day], from: purchaseDate, to: Date()).day ?? 1)
+    }
+
+    /// 友好的持续/持有时长文案（如 "18 天"、"9 个月"、"1 年 3 个月"）
+    public var ownedDurationText: String {
+        let days = ownedDays
+        if days < 30 {
+            return "\(days) 天"
+        }
+        let months = days / 30
+        if months < 12 {
+            return "\(months) 个月"
+        }
+        let years = months / 12
+        let remMonths = months % 12
+        return remMonths == 0 ? "\(years) 年" : "\(years) 年 \(remMonths) 个月"
     }
 
     /// 是否需要清洗提示

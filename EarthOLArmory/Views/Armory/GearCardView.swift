@@ -37,7 +37,7 @@ struct GearCardView: View {
                     .font(.system(size: 10, weight: .semibold).monospacedDigit())
                     .foregroundStyle(RPGTheme.accentCyan)
                 Spacer()
-                Text(ArmoryFormat.cny(item.costPerWearCNY) + "/次")
+                Text("持有 \(item.ownedDurationText)")
                     .font(.system(size: 10).monospacedDigit())
                     .foregroundStyle(RPGTheme.textMuted)
             }

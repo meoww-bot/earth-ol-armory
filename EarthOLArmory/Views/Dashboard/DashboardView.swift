@@ -70,7 +70,7 @@ struct DashboardView: View {
                 Text("总战力 \(summary.totalPowerScore) · 现役 \(summary.activeItems) 件 · 总值 \(ArmoryFormat.cny(summary.totalValueCNY))")
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(RPGTheme.textSecondary)
-                Text("平均耐久 \(Int(summary.averageDurability.rounded()))% · 均次成本 \(ArmoryFormat.cny(summary.averageCPWCNY))")
+                Text("平均耐久 \(Int(summary.averageDurability.rounded()))% · 平均持有 \(summary.averageOwnedDays) 天")
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(RPGTheme.textMuted)
             }

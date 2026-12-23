@@ -311,7 +311,7 @@ struct OutfitBuilderView: View {
             Button {
                 viewModel.equipCurrentLoadout()
             } label: {
-                Label("穿戴这套出战（自动结算耐久与 CPW）", systemImage: "checkmark.shield.fill")
+                Label("穿戴这套出战（自动结算耐久）", systemImage: "checkmark.shield.fill")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
