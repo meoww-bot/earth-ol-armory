@@ -64,7 +64,7 @@ public final class ArmoryStore {
         return dir.appendingPathComponent("armory-data.json")
     }
 
-    public func load(seedDemoIfMissing: Bool = true) -> ArmorySnapshot {
+    public func load(seedDemoIfMissing: Bool = false) -> ArmorySnapshot {
         if FileManager.default.fileExists(atPath: fileURL.path),
            let data = try? Data(contentsOf: fileURL),
            let snapshot = try? decoder.decode(ArmorySnapshot.self, from: data) {

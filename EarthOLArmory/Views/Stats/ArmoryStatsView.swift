@@ -4,7 +4,9 @@ import ArmoryCore
 /// 战力、资产、CPW 回本榜与色系分布统计页
 struct ArmoryStatsView: View {
     @ObservedObject var viewModel: AppViewModel
-    @State private var showResetConfirm = false
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
+    @State private var showClearConfirm = false
+    @State private var showOnboardingPreview = false
 
     var body: some View {
         let summary = viewModel.summary
@@ -17,13 +19,42 @@ struct ArmoryStatsView: View {
                 colorDistribution(summary)
                 slotBreakdown(summary)
 
-                Button(role: .destructive) {
-                    showResetConfirm = true
-                } label: {
-                    Text("重置示例装备库")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(RPGTheme.textMuted)
-                        .padding(.vertical, 10)
+                VStack(spacing: 10) {
+                    Button {
+                        showOnboardingPreview = true
+                    } label: {
+                        Label("预览欢迎引导页（含示例演示）", systemImage: "sparkles")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(RPGTheme.accentGold)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 11)
+                            .background(RPGTheme.bgCard)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
+                    Button {
+                        hasCompletedOnboarding = false
+                    } label: {
+                        Label("重置首次启动标记（测试用）", systemImage: "arrow.counterclockwise")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(RPGTheme.accentCyan)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(RPGTheme.bgCard)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
+                    Button(role: .destructive) {
+                        showClearConfirm = true
+                    } label: {
+                        Label("清空全部装备数据", systemImage: "trash")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(RPGTheme.accentDanger)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(RPGTheme.bgCard)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
                 }
             }
             .padding(16)
@@ -31,13 +62,18 @@ struct ArmoryStatsView: View {
         .background(RPGTheme.bgPrimary.ignoresSafeArea())
         .navigationTitle("数据与战力统计")
         .navigationBarTitleDisplayMode(.inline)
-        .alert("重置为初始示例装备库？", isPresented: $showResetConfirm) {
+        .sheet(isPresented: $showOnboardingPreview) {
+            OnboardingView {
+                showOnboardingPreview = false
+            }
+        }
+        .alert("确定清空全部装备数据吗？", isPresented: $showClearConfirm) {
             Button("取消", role: .cancel) {}
-            Button("确认重置", role: .destructive) {
-                viewModel.resetDemoData()
+            Button("确认清空", role: .destructive) {
+                viewModel.clearAllData()
             }
         } message: {
-            Text("这将覆盖当前的装备与收藏套装。")
+            Text("这将删除本地所有已录入的装备、照片与收藏套装，且无法撤销。")
         }
     }
 

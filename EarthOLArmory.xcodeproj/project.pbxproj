@@ -31,6 +31,7 @@
 		E8EC1EFE4D026DD2EA777282 /* OutfitBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA51D1BE40C3E62A4C33DA72 /* OutfitBuilderView.swift */; };
 		7B5FD90955E64D083E5160D0 /* SavedLoadoutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17502BE62E39CAC358B1A30D /* SavedLoadoutsView.swift */; };
 		F470F45102C02ED3381773A1 /* SlotPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444D667AB798D8F78EB1565F /* SlotPickerSheet.swift */; };
+		FB325D2C2E27216A48519CA3 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BA022A499DF2719A4F65055 /* OnboardingView.swift */; };
 		B837BC9CE4DA0267C5560435 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED5BC9C7F329D754D03EF0B9 /* RootTabView.swift */; };
 		4AA69FAC44F50122D5D73E98 /* ArmoryStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4D2D2790BA72EC0A4E1BE8 /* ArmoryStatsView.swift */; };
 		DA232C2184B95BC4E9E2CB9A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F38147BC496D252C07EBA173 /* Assets.xcassets */; };
@@ -63,6 +64,7 @@
 		AA51D1BE40C3E62A4C33DA72 /* OutfitBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OutfitBuilderView.swift"; sourceTree = "<group>"; };
 		17502BE62E39CAC358B1A30D /* SavedLoadoutsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SavedLoadoutsView.swift"; sourceTree = "<group>"; };
 		444D667AB798D8F78EB1565F /* SlotPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SlotPickerSheet.swift"; sourceTree = "<group>"; };
+		2BA022A499DF2719A4F65055 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingView.swift"; sourceTree = "<group>"; };
 		ED5BC9C7F329D754D03EF0B9 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootTabView.swift"; sourceTree = "<group>"; };
 		BE4D2D2790BA72EC0A4E1BE8 /* ArmoryStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ArmoryStatsView.swift"; sourceTree = "<group>"; };
 		F38147BC496D252C07EBA173 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -138,6 +140,7 @@
 				2FB2F410FBD6BF7D809930E5 /* Dashboard */,
 				4F47C4B368DE741BED79AC2D /* Intake */,
 				7C79DA2AE32039BE77207C34 /* Loadout */,
+				35B980EF05AB8F62AE5CEC71 /* Onboarding */,
 				ED5BC9C7F329D754D03EF0B9 /* RootTabView.swift */,
 				59BD1B1EBFBF207468F3AB5D /* Stats */,
 			);
@@ -194,6 +197,14 @@
 				444D667AB798D8F78EB1565F /* SlotPickerSheet.swift */,
 			);
 			path = "Loadout";
+			sourceTree = "<group>";
+		};
+		35B980EF05AB8F62AE5CEC71 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				2BA022A499DF2719A4F65055 /* OnboardingView.swift */,
+			);
+			path = "Onboarding";
 			sourceTree = "<group>";
 		};
 		59BD1B1EBFBF207468F3AB5D /* Stats */ = {
@@ -304,6 +315,7 @@
 				E8EC1EFE4D026DD2EA777282 /* OutfitBuilderView.swift in Sources */,
 				7B5FD90955E64D083E5160D0 /* SavedLoadoutsView.swift in Sources */,
 				F470F45102C02ED3381773A1 /* SlotPickerSheet.swift in Sources */,
+				FB325D2C2E27216A48519CA3 /* OnboardingView.swift in Sources */,
 				B837BC9CE4DA0267C5560435 /* RootTabView.swift in Sources */,
 				4AA69FAC44F50122D5D73E98 /* ArmoryStatsView.swift in Sources */,
 			);

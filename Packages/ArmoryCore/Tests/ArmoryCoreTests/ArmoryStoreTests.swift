@@ -8,26 +8,27 @@ final class ArmoryStoreTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
         let store = ArmoryStore(fileURL: fileURL)
-        let initial = store.load(seedDemoIfMissing: true)
-        XCTAssertFalse(initial.items.isEmpty)
+        let empty = store.load()
+        XCTAssertTrue(empty.items.isEmpty)
 
-        var updated = initial
+        var updated = empty
+        let sample = DemoData.starterInventory()[0]
+        updated.items.append(sample)
         updated.savedLoadouts.append(SavedLoadout(
             name: "雨夜通勤战甲",
             scene: .rainyDay,
-            itemIDsBySlot: [.shell: initial.items[0].id]
+            itemIDsBySlot: [.shell: sample.id]
         ))
         try store.save(updated)
 
-        let reloaded = store.load(seedDemoIfMissing: false)
-        XCTAssertEqual(reloaded.items.count, initial.items.count)
+        let reloaded = store.load()
+        XCTAssertEqual(reloaded.items.count, 1)
         XCTAssertEqual(reloaded.savedLoadouts.count, 1)
         XCTAssertEqual(reloaded.savedLoadouts[0].name, "雨夜通勤战甲")
 
         let summary = ArmoryStore.computeSummary(items: reloaded.items)
-        XCTAssertEqual(summary.totalItems, initial.items.count)
-        XCTAssertGreaterThan(summary.totalValueCNY, 10000)
-        XCTAssertNotNil(summary.bestValueItem)
+        XCTAssertEqual(summary.totalItems, 1)
+        XCTAssertGreaterThan(summary.totalValueCNY, 1000)
         XCTAssertNotNil(summary.highestPowerItem)
     }
 }

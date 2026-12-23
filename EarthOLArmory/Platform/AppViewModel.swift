@@ -28,7 +28,7 @@ final class AppViewModel: ObservableObject {
 
     init(store: ArmoryStore = ArmoryStore(fileURL: ArmoryStore.defaultFileURL())) {
         self.store = store
-        let snapshot = store.load(seedDemoIfMissing: true)
+        let snapshot = store.load(seedDemoIfMissing: false)
         self.items = snapshot.items
         self.savedLoadouts = snapshot.savedLoadouts
         if let cached = snapshot.lastWeather {
@@ -110,15 +110,18 @@ final class AppViewModel: ObservableObject {
         showToast("已移除：\(item.name)")
     }
 
-    func resetDemoData() {
-        items = DemoData.starterInventory()
+    func clearAllData() {
+        for item in items {
+            ImageStorage.delete(fileName: item.imageFileName)
+        }
+        items = []
         savedLoadouts = []
         lockedSlots = [:]
         manualOverrides = [:]
-        weather = WeatherSnapshot.demo()
+        recommendations = []
+        selectedRecommendationIndex = 0
         persist()
-        recomputeRecommendations()
-        showToast("已重置示例装备库")
+        showToast("已清空全部装备数据")
     }
 
     // MARK: - 穿着 / 养护

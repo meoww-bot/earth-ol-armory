@@ -13,9 +13,13 @@ struct DashboardView: View {
             VStack(spacing: 16) {
                 headerCard
                 WeatherBannerView(viewModel: viewModel)
-                alertStrip
-                quickLoadoutCard
-                recentHighlights
+                if viewModel.items.isEmpty {
+                    emptyArmoryCard
+                } else {
+                    alertStrip
+                    quickLoadoutCard
+                    recentHighlights
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -186,6 +190,34 @@ struct DashboardView: View {
             .padding(14)
             .rpgCard(borderColor: RPGTheme.accentGold.opacity(0.32), glow: true)
         }
+    }
+
+    private var emptyArmoryCard: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "backpack.fill")
+                .font(.system(size: 40))
+                .foregroundStyle(RPGTheme.accentGold)
+            Text("你的装备库还是空的")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(RPGTheme.textPrimary)
+            Text("先录入几件常穿的衣服、裤子或鞋子，\n就能结合当前天气为你智能出装和配色。")
+                .font(.system(size: 12))
+                .foregroundStyle(RPGTheme.textSecondary)
+                .multilineTextAlignment(.center)
+            Button(action: onOpenAddGear) {
+                Label("录入第一件装备", systemImage: "plus.circle.fill")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 12)
+                    .background(RPGTheme.accentGold)
+                    .clipShape(Capsule())
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 28)
+        .padding(.horizontal, 16)
+        .rpgCard(borderColor: RPGTheme.accentGold.opacity(0.32))
     }
 
     private var recentHighlights: some View {
