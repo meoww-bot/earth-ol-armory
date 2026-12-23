@@ -5,7 +5,7 @@ import CoreLocation
 @MainActor
 final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
-    private var locationContinuation: CheckedContinuation<(CLLocationCoordinate2D, String), Error>?
+    private var locationContinuation: CheckedContinuation<(coordinate: CLLocationCoordinate2D, cityName: String), Error>?
     private var authContinuation: CheckedContinuation<CLAuthorizationStatus, Never>?
 
     enum LocationError: LocalizedError {
