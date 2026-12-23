@@ -318,8 +318,18 @@ public enum OutfitRecommender {
                 weatherScore -= 18
                 warnings.append("降雨概率 \(request.weather.precipitationProbability)%，当前套装缺乏防水外壳。")
             }
-            if let shoe = footwear, shoe.material == .leather && shoe.stats.waterproof < 60 {
-                warnings.append("\(shoe.name) 为皮革材质，淋雨易加剧耐久损耗。")
+            if let shoe = footwear {
+                if shoe.stats.waterproof >= 80 {
+                    weatherScore += 6
+                    reasons.append("配备 \(shoe.name) 防水鞋履应对湿滑降雨")
+                } else if shoe.stats.waterproof < 60 {
+                    weatherScore -= 12
+                    if shoe.material == .leather {
+                        warnings.append("\(shoe.name) 为皮革材质，淋雨易加剧耐久损耗。")
+                    } else {
+                        warnings.append("\(shoe.name) 防水等级较低，雨天建议改用防水鞋履。")
+                    }
+                }
             }
         }
 

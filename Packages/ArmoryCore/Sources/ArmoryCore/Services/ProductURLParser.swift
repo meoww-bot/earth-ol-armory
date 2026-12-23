@@ -573,9 +573,18 @@ public enum ProductURLParser {
         let combined = "\(brand) \(title) \(urlPath)".lowercased()
         for entry in GearCatalogService.allEntries {
             let entrySlug = entry.name.lowercased()
-            let brandToken = entry.brand.lowercased().components(separatedBy: " ").first ?? ""
-            if combined.contains(entrySlug) && (brandToken.isEmpty || combined.contains(brandToken)) {
-                return entry
+            let nameMatches = combined.contains(entrySlug)
+            if nameMatches {
+                let brandAliases = entry.brand.lowercased()
+                    .components(separatedBy: .whitespacesAndNewlines)
+                    .filter { !$0.isEmpty }
+                let keywordMatches = entry.keywords.contains { keyword in
+                    combined.contains(keyword.lowercased())
+                }
+                let brandMatches = brandAliases.contains { combined.contains($0) }
+                if brandMatches || keywordMatches {
+                    return entry
+                }
             }
             if !entry.modelCode.isEmpty && entry.modelCode.count >= 5 && combined.contains(entry.modelCode.lowercased()) {
                 return entry
