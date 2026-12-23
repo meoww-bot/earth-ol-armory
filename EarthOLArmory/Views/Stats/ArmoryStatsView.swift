@@ -7,6 +7,7 @@ struct ArmoryStatsView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
     @State private var showClearConfirm = false
     @State private var showOnboardingPreview = false
+    @State private var showAISettings = false
 
     var body: some View {
         let summary = viewModel.summary
@@ -20,6 +21,18 @@ struct ArmoryStatsView: View {
                 slotBreakdown(summary)
 
                 VStack(spacing: 10) {
+                    Button {
+                        showAISettings = true
+                    } label: {
+                        Label("AI 搜索接口设置（Keychain 安全存储）", systemImage: "sparkles")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(RPGTheme.accentEmerald)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 11)
+                            .background(RPGTheme.bgCard)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
                     Button {
                         showOnboardingPreview = true
                     } label: {
@@ -66,6 +79,9 @@ struct ArmoryStatsView: View {
             OnboardingView {
                 showOnboardingPreview = false
             }
+        }
+        .sheet(isPresented: $showAISettings) {
+            AISettingsSheet()
         }
         .alert("确定清空全部装备数据吗？", isPresented: $showClearConfirm) {
             Button("取消", role: .cancel) {}

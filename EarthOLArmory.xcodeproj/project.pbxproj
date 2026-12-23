@@ -12,6 +12,7 @@
 		1E14BC65D393DE1756C38C0C /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8DFC2EC49746A938531A78F /* CameraPicker.swift */; };
 		C895EA3B4443B8F94124F26E /* ColorExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118F2AC1EE4A95F07C771459 /* ColorExtractor.swift */; };
 		68B5262A873B3B6ABA594C74 /* ImageStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B134E748CB5D4EC589199EFC /* ImageStorage.swift */; };
+		B0566F461C3F530D48149730 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DE289E37F9450C95046BBC /* KeychainHelper.swift */; };
 		8EC22C0AADB15D8BBEE8828F /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E671B23CF650F60B2D0203 /* LocationManager.swift */; };
 		CE7368D53C1386927B78C37E /* RPGTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529ED7A8AB0CA5E10E755659 /* RPGTheme.swift */; };
 		1B1C6FE431E7C43EC085EF4A /* ArmoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B129414AC1C11B76E2CDF51 /* ArmoryListView.swift */; };
@@ -24,6 +25,7 @@
 		80AF1129593A29A1365D6345 /* StatRadarChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF1B4A492D2A84E8A4C8A0A /* StatRadarChart.swift */; };
 		E56FCD9CD002E9FCA2D621C2 /* WeatherBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591B5C52B3BAF1CFE36C7C24 /* WeatherBannerView.swift */; };
 		C9005B45204782F96512C8F8 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A1DE1A87366D06BEEA9317 /* DashboardView.swift */; };
+		18B8B42DB7E347C7BF91BDA8 /* AISettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE65305D53D5F0BE29F64F60 /* AISettingsSheet.swift */; };
 		013DEC4AE6140B55F3249180 /* AddGearSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC8A5D43D0147E3542C14CCD /* AddGearSheet.swift */; };
 		D81E39080B273030C5059D64 /* CatalogSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2567E8BF2CD4B50ADBE207C4 /* CatalogSearchView.swift */; };
 		52AECFBDE6EF22E7EA456FEC /* ManualGearFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17BD5B5510F601808A786A1A /* ManualGearFormView.swift */; };
@@ -45,6 +47,7 @@
 		C8DFC2EC49746A938531A78F /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraPicker.swift"; sourceTree = "<group>"; };
 		118F2AC1EE4A95F07C771459 /* ColorExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ColorExtractor.swift"; sourceTree = "<group>"; };
 		B134E748CB5D4EC589199EFC /* ImageStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageStorage.swift"; sourceTree = "<group>"; };
+		E0DE289E37F9450C95046BBC /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeychainHelper.swift"; sourceTree = "<group>"; };
 		93E671B23CF650F60B2D0203 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocationManager.swift"; sourceTree = "<group>"; };
 		529ED7A8AB0CA5E10E755659 /* RPGTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RPGTheme.swift"; sourceTree = "<group>"; };
 		6B129414AC1C11B76E2CDF51 /* ArmoryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ArmoryListView.swift"; sourceTree = "<group>"; };
@@ -57,6 +60,7 @@
 		2FF1B4A492D2A84E8A4C8A0A /* StatRadarChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StatRadarChart.swift"; sourceTree = "<group>"; };
 		591B5C52B3BAF1CFE36C7C24 /* WeatherBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeatherBannerView.swift"; sourceTree = "<group>"; };
 		45A1DE1A87366D06BEEA9317 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DashboardView.swift"; sourceTree = "<group>"; };
+		EE65305D53D5F0BE29F64F60 /* AISettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AISettingsSheet.swift"; sourceTree = "<group>"; };
 		FC8A5D43D0147E3542C14CCD /* AddGearSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddGearSheet.swift"; sourceTree = "<group>"; };
 		2567E8BF2CD4B50ADBE207C4 /* CatalogSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CatalogSearchView.swift"; sourceTree = "<group>"; };
 		17BD5B5510F601808A786A1A /* ManualGearFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ManualGearFormView.swift"; sourceTree = "<group>"; };
@@ -119,6 +123,7 @@
 				C8DFC2EC49746A938531A78F /* CameraPicker.swift */,
 				118F2AC1EE4A95F07C771459 /* ColorExtractor.swift */,
 				B134E748CB5D4EC589199EFC /* ImageStorage.swift */,
+				E0DE289E37F9450C95046BBC /* KeychainHelper.swift */,
 				93E671B23CF650F60B2D0203 /* LocationManager.swift */,
 			);
 			path = "Platform";
@@ -181,6 +186,7 @@
 		4F47C4B368DE741BED79AC2D /* Intake */ = {
 			isa = PBXGroup;
 			children = (
+				EE65305D53D5F0BE29F64F60 /* AISettingsSheet.swift */,
 				FC8A5D43D0147E3542C14CCD /* AddGearSheet.swift */,
 				2567E8BF2CD4B50ADBE207C4 /* CatalogSearchView.swift */,
 				17BD5B5510F601808A786A1A /* ManualGearFormView.swift */,
@@ -296,6 +302,7 @@
 				1E14BC65D393DE1756C38C0C /* CameraPicker.swift in Sources */,
 				C895EA3B4443B8F94124F26E /* ColorExtractor.swift in Sources */,
 				68B5262A873B3B6ABA594C74 /* ImageStorage.swift in Sources */,
+				B0566F461C3F530D48149730 /* KeychainHelper.swift in Sources */,
 				8EC22C0AADB15D8BBEE8828F /* LocationManager.swift in Sources */,
 				CE7368D53C1386927B78C37E /* RPGTheme.swift in Sources */,
 				1B1C6FE431E7C43EC085EF4A /* ArmoryListView.swift in Sources */,
@@ -308,6 +315,7 @@
 				80AF1129593A29A1365D6345 /* StatRadarChart.swift in Sources */,
 				E56FCD9CD002E9FCA2D621C2 /* WeatherBannerView.swift in Sources */,
 				C9005B45204782F96512C8F8 /* DashboardView.swift in Sources */,
+				18B8B42DB7E347C7BF91BDA8 /* AISettingsSheet.swift in Sources */,
 				013DEC4AE6140B55F3249180 /* AddGearSheet.swift in Sources */,
 				D81E39080B273030C5059D64 /* CatalogSearchView.swift in Sources */,
 				52AECFBDE6EF22E7EA456FEC /* ManualGearFormView.swift in Sources */,

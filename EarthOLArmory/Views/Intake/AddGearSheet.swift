@@ -1,15 +1,15 @@
 import SwiftUI
 import ArmoryCore
 
-/// 三合一装备录入中心：拍照/手动录入、名称资料搜索、官网链接导入
+/// 三合一装备录入中心：名称搜索（含 AI 自动检索）置于首位
 struct AddGearSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var viewModel: AppViewModel
-    @State private var selectedMode: IntakeMode = .manual
+    @State private var selectedMode: IntakeMode = .search
 
     enum IntakeMode: String, CaseIterable, Identifiable {
-        case manual = "拍照/手动"
         case search = "名称搜索"
+        case manual = "拍照/手动"
         case url = "官网链接"
         var id: String { rawValue }
     }
@@ -28,12 +28,12 @@ struct AddGearSheet: View {
                 .background(RPGTheme.bgCard)
 
                 switch selectedMode {
-                case .manual:
-                    ManualGearFormView(viewModel: viewModel, editingItem: nil, embedInParentNav: true) {
-                        dismiss()
-                    }
                 case .search:
                     CatalogSearchView(viewModel: viewModel) {
+                        dismiss()
+                    }
+                case .manual:
+                    ManualGearFormView(viewModel: viewModel, editingItem: nil, embedInParentNav: true) {
                         dismiss()
                     }
                 case .url:
