@@ -85,7 +85,7 @@ final class AIGearSearchServiceTests: XCTestCase {
             let body = try XCTUnwrap(readBody(from: request))
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
             XCTAssertNotNil(json["contents"])
-            let content = #"{"name":"Gamma MX Hoody","brand":"Arc'teryx","fabricDetail":"Fortius 2.0","weightGrams":570,"retailPriceCNY":3800,"warmth":68,"waterproof":52,"windproof":84,"minC":-2,"maxC":14,"primaryColorName":"Forage 军绿","primaryColorHex":"#4B5644","availableColors":[{"name":"Black 曜石黑","hex":"#1C1E22"},{"name":"Forage 军绿","hex":"#4B5644"}],"officialURL":"https://arcteryx.com/us/en/shop/mens/gamma-mx-hoody","summary":"秋冬保暖软壳"}"#
+            let content = ##"{"name":"Gamma MX Hoody","brand":"Arc'teryx","fabricDetail":"Fortius 2.0","weightGrams":570,"retailPriceCNY":3800,"warmth":68,"waterproof":52,"windproof":84,"minC":-2,"maxC":14,"primaryColorName":"Forage 军绿","primaryColorHex":"#4B5644","availableColors":[{"name":"Black 曜石黑","hex":"#1C1E22"},{"name":"Forage 军绿","hex":"#4B5644"}],"officialURL":"https://arcteryx.com/us/en/shop/mens/gamma-mx-hoody","summary":"秋冬保暖软壳"}"##
             let responseObj: [String: Any] = [
                 "candidates": [
                     ["content": ["parts": [["text": content]]]]
