@@ -93,10 +93,12 @@ public struct GearColor: Codable, Equatable, Hashable, Identifiable, Sendable {
     public var id: String { "\(name)-\(hex.uppercased())" }
     public var name: String
     public var hex: String
+    public var imageURL: String?
 
-    public init(name: String, hex: String) {
+    public init(name: String, hex: String, imageURL: String? = nil) {
         self.name = name
         self.hex = Self.normalizedHex(hex)
+        self.imageURL = imageURL
     }
 
     public static func normalizedHex(_ raw: String) -> String {

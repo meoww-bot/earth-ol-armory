@@ -248,13 +248,23 @@ struct CatalogSearchView: View {
 
     private func catalogRow(_ entry: GearCatalogEntry) -> some View {
         HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill((entry.defaultColors.first?.swiftUIColor ?? RPGTheme.bgElevated).opacity(0.65))
-                    .frame(width: 48, height: 48)
-                Image(systemName: entry.slot.sfSymbol)
-                    .foregroundStyle(.white)
+            Group {
+                if let imgStr = entry.imageURL ?? entry.defaultColors.first?.imageURL,
+                   let url = URL(string: imgStr) {
+                    AsyncImage(url: url) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image.resizable().scaledToFill()
+                        default:
+                            catalogIconPlaceholder(entry)
+                        }
+                    }
+                } else {
+                    catalogIconPlaceholder(entry)
+                }
             }
+            .frame(width: 48, height: 48)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(entry.rarity.color.opacity(0.65), lineWidth: 1.2)
@@ -288,6 +298,14 @@ struct CatalogSearchView: View {
                 .foregroundStyle(RPGTheme.accentGold)
         }
         .padding(.vertical, 3)
+    }
+
+    private func catalogIconPlaceholder(_ entry: GearCatalogEntry) -> some View {
+        ZStack {
+            (entry.defaultColors.first?.swiftUIColor ?? RPGTheme.bgElevated).opacity(0.65)
+            Image(systemName: entry.slot.sfSymbol)
+                .foregroundStyle(.white)
+        }
     }
 
     private func slotPill(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {

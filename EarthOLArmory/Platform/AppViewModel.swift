@@ -149,6 +149,33 @@ final class AppViewModel: ObservableObject {
         showToast("\(action.displayName)：\(name)")
     }
 
+    func resetWearLogs(itemID: UUID) {
+        guard let idx = items.firstIndex(where: { $0.id == itemID }) else { return }
+        DurabilityEngine.resetWearHistory(on: &items[idx])
+        let name = items[idx].name
+        persist()
+        recomputeRecommendations()
+        showToast("已重置穿着记录：\(name)")
+    }
+
+    func resetWashLogs(itemID: UUID) {
+        guard let idx = items.firstIndex(where: { $0.id == itemID }) else { return }
+        DurabilityEngine.resetWashHistory(on: &items[idx])
+        let name = items[idx].name
+        persist()
+        recomputeRecommendations()
+        showToast("已重置清洗记录：\(name)")
+    }
+
+    func resetAllRecords(itemID: UUID) {
+        guard let idx = items.firstIndex(where: { $0.id == itemID }) else { return }
+        DurabilityEngine.resetAllRecords(on: &items[idx])
+        let name = items[idx].name
+        persist()
+        recomputeRecommendations()
+        showToast("已重置全部记录与耐久：\(name)")
+    }
+
     func equipCurrentLoadout() {
         guard let rec = currentRecommendation else { return }
         var equippedCount = 0

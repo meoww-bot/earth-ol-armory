@@ -11,6 +11,26 @@ struct GearDetailView: View {
     @State private var showRepairDialog = false
     @State private var repairCostText = "0"
     @State private var showDeleteConfirm = false
+    @State private var pendingResetAction: ResetKind?
+
+    private enum ResetKind: Identifiable {
+        case wear, wash, all
+        var id: Int { hashValue }
+        var title: String {
+            switch self {
+            case .wear: return "重置穿着记录？"
+            case .wash: return "重置清洗记录？"
+            case .all: return "重置全部记录与耐久？"
+            }
+        }
+        var message: String {
+            switch self {
+            case .wear: return "将清空该装备的所有穿着日志。"
+            case .wash: return "将清零距上次清洗计数并清空清洗/拒水保养日志。"
+            case .all: return "将清空全部穿着与养护日志，并将耐久恢复至 100%。"
+            }
+        }
+    }
 
     private var item: GearItem? {
         viewModel.item(for: itemID)
@@ -39,6 +59,23 @@ struct GearDetailView: View {
                             } label: {
                                 Label("编辑装备", systemImage: "pencil")
                             }
+                            Divider()
+                            Button {
+                                pendingResetAction = .wear
+                            } label: {
+                                Label("重置穿着记录", systemImage: "arrow.counterclockwise")
+                            }
+                            Button {
+                                pendingResetAction = .wash
+                            } label: {
+                                Label("重置清洗记录", systemImage: "bubbles.and.sparkles")
+                            }
+                            Button {
+                                pendingResetAction = .all
+                            } label: {
+                                Label("重置全部记录与耐久", systemImage: "gobackward")
+                            }
+                            Divider()
                             Button(role: .destructive) {
                                 showDeleteConfirm = true
                             } label: {
@@ -79,6 +116,20 @@ struct GearDetailView: View {
                     let cost = Double(repairCostText) ?? 0
                     viewModel.performMaintenance(itemID: itemID, action: .repair, cost: cost)
                 }
+            }
+            .alert(item: $pendingResetAction) { kind in
+                Alert(
+                    title: Text(kind.title),
+                    message: Text(kind.message),
+                    primaryButton: .destructive(Text("确认重置")) {
+                        switch kind {
+                        case .wear: viewModel.resetWearLogs(itemID: itemID)
+                        case .wash: viewModel.resetWashLogs(itemID: itemID)
+                        case .all: viewModel.resetAllRecords(itemID: itemID)
+                        }
+                    },
+                    secondaryButton: .cancel(Text("取消"))
+                )
             }
         }
         .preferredColorScheme(.dark)

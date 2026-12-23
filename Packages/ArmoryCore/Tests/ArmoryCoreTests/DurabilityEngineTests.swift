@@ -60,4 +60,24 @@ final class DurabilityEngineTests: XCTestCase {
         XCTAssertEqual(item.costPerWearCNY, 100, accuracy: 0.01)
         XCTAssertGreaterThan(DurabilityEngine.estimatedRemainingWears(for: item), 100)
     }
+
+    func testResetWearAndWashHistory() {
+        var item = GearItem(name: "R1 Air", slot: .mid, material: .fleece, durability: 75, wearCount: 5, wearsSinceWash: 4)
+        _ = DurabilityEngine.recordWear(on: &item, scene: .outdoor)
+        _ = DurabilityEngine.applyMaintenance(on: &item, action: .wash)
+        XCTAssertFalse(item.wearLogs.isEmpty)
+        XCTAssertFalse(item.maintenanceLogs.isEmpty)
+
+        DurabilityEngine.resetWearHistory(on: &item)
+        XCTAssertEqual(item.wearCount, 0)
+        XCTAssertTrue(item.wearLogs.isEmpty)
+
+        DurabilityEngine.resetWashHistory(on: &item)
+        XCTAssertEqual(item.wearsSinceWash, 0)
+        XCTAssertTrue(item.maintenanceLogs.isEmpty)
+
+        item.durability = 50
+        DurabilityEngine.resetAllRecords(on: &item)
+        XCTAssertEqual(item.durability, item.maxDurability)
+    }
 }

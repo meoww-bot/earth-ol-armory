@@ -154,11 +154,16 @@ public enum AIGearSearchService {
             let parts: [Part]
         }
         struct GenerationConfig: Encodable {
-            let responseMimeType: String
+            let responseMimeType: String?
             let temperature: Double
+        }
+        struct GoogleSearchTool: Encodable {
+            struct Empty: Encodable {}
+            let google_search: Empty
         }
         let systemInstruction: Content
         let contents: [Content]
+        let tools: [GoogleSearchTool]?
         let generationConfig: GenerationConfig
     }
 
@@ -168,7 +173,15 @@ public enum AIGearSearchService {
                 struct Part: Decodable { let text: String? }
                 let parts: [Part]?
             }
+            struct GroundingMetadata: Decodable {
+                struct Chunk: Decodable {
+                    struct Web: Decodable { let uri: String? }
+                    let web: Web?
+                }
+                let groundingChunks: [Chunk]?
+            }
             let content: Content?
+            let groundingMetadata: GroundingMetadata?
         }
         let candidates: [Candidate]?
     }
@@ -351,8 +364,9 @@ public enum AIGearSearchService {
         """
 
         let rawContent: String
+        var groundedURL: String?
         if config.isGeminiHost {
-            rawContent = try await callGeminiNative(
+            let res = try await callGeminiNative(
                 query: query,
                 prompt: prompt,
                 baseComponents: baseComponents,
@@ -360,6 +374,8 @@ public enum AIGearSearchService {
                 apiKey: config.apiKey.trimmingCharacters(in: .whitespacesAndNewlines),
                 session: session
             )
+            rawContent = res.text
+            groundedURL = res.groundedOfficialURL
         } else {
             rawContent = try await callOpenAICompatible(
                 query: query,
@@ -371,7 +387,11 @@ public enum AIGearSearchService {
             )
         }
 
-        return try parseDraftJSON(rawContent, query: query)
+        var item = try parseDraftJSON(rawContent, query: query)
+        if item.sourceURL == nil, let groundedURL {
+            item.sourceURL = groundedURL
+        }
+        return item
     }
 
     private static func callGeminiNative(
@@ -381,7 +401,7 @@ public enum AIGearSearchService {
         model: String,
         apiKey: String,
         session: URLSession
-    ) async throws -> String {
+    ) async throws -> (text: String, groundedOfficialURL: String?) {
         let modelID = stripModelsPrefix(model.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !modelID.isEmpty else { throw SearchError.invalidConfiguration }
 
@@ -389,30 +409,62 @@ public enum AIGearSearchService {
         comps.path = "/v1beta/models/\(modelID):generateContent"
         guard let url = comps.url else { throw SearchError.invalidConfiguration }
 
+        // 优先启用 Google Search Grounding 以获取真实官网链接、最新配色与图片；若模型不支持（HTTP 400）则自动回退到纯 JSON 模式
+        let groundedPayload = GeminiGenerateRequest(
+            systemInstruction: .init(role: nil, parts: [.init(text: prompt)]),
+            contents: [.init(role: "user", parts: [.init(text: query)])],
+            tools: [.init(google_search: .init())],
+            generationConfig: .init(responseMimeType: nil, temperature: 0.2)
+        )
+
+        if let res = try await executeGeminiRequest(url: url, apiKey: apiKey, payload: groundedPayload, session: session, allowFallbackOn400: true) {
+            return res
+        }
+
+        let fallbackPayload = GeminiGenerateRequest(
+            systemInstruction: .init(role: nil, parts: [.init(text: prompt)]),
+            contents: [.init(role: "user", parts: [.init(text: query)])],
+            tools: nil,
+            generationConfig: .init(responseMimeType: "application/json", temperature: 0.2)
+        )
+        guard let fallbackRes = try await executeGeminiRequest(url: url, apiKey: apiKey, payload: fallbackPayload, session: session, allowFallbackOn400: false) else {
+            throw SearchError.invalidResponse
+        }
+        return fallbackRes
+    }
+
+    private static func executeGeminiRequest(
+        url: URL,
+        apiKey: String,
+        payload: GeminiGenerateRequest,
+        session: URLSession,
+        allowFallbackOn400: Bool
+    ) async throws -> (text: String, groundedOfficialURL: String?)? {
         var request = URLRequest(url: url, timeoutInterval: 60)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
-
-        let payload = GeminiGenerateRequest(
-            systemInstruction: .init(role: nil, parts: [.init(text: prompt)]),
-            contents: [.init(role: "user", parts: [.init(text: query)])],
-            generationConfig: .init(responseMimeType: "application/json", temperature: 0.2)
-        )
         request.httpBody = try JSONEncoder().encode(payload)
 
         let (data, response) = try await session.data(for: request, delegate: NoRedirect())
         guard let http = response as? HTTPURLResponse else { throw SearchError.invalidResponse }
+        if allowFallbackOn400 && http.statusCode == 400 {
+            return nil
+        }
         guard (200...299).contains(http.statusCode) else {
             throw SearchError.requestFailed(http.statusCode, extractErrorMessage(from: data))
         }
 
         let decoded = try JSONDecoder().decode(GeminiGenerateResponse.self, from: data)
-        let text = decoded.candidates?.first?.content?.parts?.compactMap(\.text).joined(separator: "\n") ?? ""
+        let candidate = decoded.candidates?.first
+        let text = candidate?.content?.parts?.compactMap(\.text).joined(separator: "\n") ?? ""
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw SearchError.invalidResponse
         }
-        return text
+        let groundedURL = candidate?.groundingMetadata?.groundingChunks?
+            .compactMap { $0.web?.uri }
+            .first(where: { $0.hasPrefix("https://") && !$0.contains("vertexaisearch.cloud.google.com") })
+        return (text, groundedURL)
     }
 
     private static func callOpenAICompatible(
@@ -544,17 +596,32 @@ public enum AIGearSearchService {
         )
     }
 
-    /// 尝试从装备的官网链接补充拉取商品主图（失败或遇反爬时静默忽略，不阻塞录入）
+    /// 尝试从装备的官网链接补充拉取商品主图与全量官方配色（失败或遇反爬时静默回退到本地百科图）
     public static func enrichImageFromOfficialURL(for item: GearItem, session: URLSession = .shared) async -> GearItem {
-        guard item.remoteImageURL == nil,
-              let urlStr = item.sourceURL,
-              !urlStr.isEmpty else {
-            return item
-        }
         var updated = item
-        if let parsed = try? await ProductURLParser.fetchAndParse(urlString: urlStr, session: session),
-           let img = parsed.imageURL, !img.isEmpty {
-            updated.remoteImageURL = img
+        if let urlStr = updated.sourceURL, !urlStr.isEmpty,
+           let parsed = try? await ProductURLParser.fetchAndParse(urlString: urlStr, session: session) {
+            if updated.remoteImageURL == nil, let img = parsed.imageURL, !img.isEmpty {
+                updated.remoteImageURL = img
+            }
+            if let fetchedColors = parsed.suggestedItem.officialColors, !fetchedColors.isEmpty {
+                updated.officialColors = fetchedColors
+                // 若官网抓到了更精准的配色图，同步给当前主色
+                if let match = fetchedColors.first(where: { $0.name.localizedCaseInsensitiveContains(updated.primaryColor.name) || updated.primaryColor.name.localizedCaseInsensitiveContains($0.name) }) {
+                    updated.primaryColor = match
+                    if let img = match.imageURL { updated.remoteImageURL = img }
+                }
+            }
+        }
+        // 兜底：若仍无图，检查本地百科是否已有对应官方图
+        if updated.remoteImageURL == nil {
+            let hits = GearCatalogService.search(query: updated.name)
+            if let hit = hits.first, let catalogImg = hit.imageURL ?? hit.defaultColors.first?.imageURL {
+                updated.remoteImageURL = catalogImg
+                if updated.officialColors == nil || updated.officialColors?.isEmpty == true {
+                    updated.officialColors = hit.defaultColors
+                }
+            }
         }
         return updated
     }

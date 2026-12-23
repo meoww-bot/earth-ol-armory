@@ -77,4 +77,48 @@ final class ProductURLParserTests: XCTestCase {
         XCTAssertEqual(draft.suggestedItem.primaryColor.name, "鼠尾草绿")
         XCTAssertTrue(draft.extractionSource.contains("装备百科"))
     }
+
+    func testParseArcteryxNextDataColourQueryParam() {
+        let html = ##"""
+        <html><head>
+          <meta property="og:title" content="Gamma MX连帽衣 男装" />
+          <script id="__NEXT_DATA__" type="application/json">
+          {
+            "props": {
+              "pageProps": {
+                "product": {
+                  "id": "X000008485",
+                  "name": "Gamma MX Hoody",
+                  "price": 400,
+                  "currencyCode": "USD",
+                  "selectedColourId": "6919",
+                  "weight": { "value": "585g / 1 lb 4.6 oz" },
+                  "colourOptions": [
+                    {
+                      "id": "6919",
+                      "hexCode": "#24312D",
+                      "heroImage": { "image": { "alt": "Dark Jade", "url": "https://images.arcteryx.com/dark-jade.jpg" } }
+                    },
+                    {
+                      "id": "773",
+                      "hexCode": "#2A3137",
+                      "heroImage": { "image": { "alt": "Black Sapphire II", "url": "https://images.arcteryx.com/black-sapphire-ii.jpg" } }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+          </script>
+        </head></html>
+        """##
+        let url = URL(string: "https://arcteryx.com/us/zh/shop/mens/gamma-mx-hoody-8485?colour=773")!
+        let draft = ProductURLParser.parse(html: html, url: url)
+
+        XCTAssertEqual(draft.suggestedItem.primaryColor.name, "Black Sapphire II")
+        XCTAssertEqual(draft.suggestedItem.primaryColor.hex, "#2A3137")
+        XCTAssertEqual(draft.suggestedItem.remoteImageURL, "https://images.arcteryx.com/black-sapphire-ii.jpg")
+        XCTAssertEqual(draft.suggestedItem.officialColors?.count, 2)
+        XCTAssertEqual(draft.suggestedItem.weightGrams, 585)
+    }
 }

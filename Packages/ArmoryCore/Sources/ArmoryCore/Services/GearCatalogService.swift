@@ -19,6 +19,7 @@ public struct GearCatalogEntry: Codable, Equatable, Identifiable, Sendable {
     public var scenes: [OutfitScene]
     public var seasons: [Season]
     public var defaultColors: [GearColor]
+    public var imageURL: String? = nil
     public var officialURL: String?
     public var keywords: [String]
     public var summary: String
@@ -32,14 +33,16 @@ public struct GearCatalogEntry: Codable, Equatable, Identifiable, Sendable {
         purchaseDate: Date = Date(),
         size: String = "M"
     ) -> GearItem {
-        GearItem(
+        let chosenColor = color ?? defaultColors.first ?? GearColor(name: "曜石黑", hex: "#1C1E22")
+        return GearItem(
             name: name,
             brand: brand,
             modelCode: modelCode,
             slot: slot,
             rarity: rarity,
-            primaryColor: color ?? defaultColors.first ?? GearColor(name: "曜石黑", hex: "#1C1E22"),
+            primaryColor: chosenColor,
             officialColors: defaultColors,
+            remoteImageURL: chosenColor.imageURL ?? imageURL ?? defaultColors.first?.imageURL,
             stats: stats,
             tempRange: tempRange,
             material: material,
@@ -113,20 +116,21 @@ public enum GearCatalogService {
             scenes: [.commute, .outdoor, .rainyDay, .travel],
             seasons: [.spring, .autumn, .winter],
             defaultColors: [
-                GearColor(name: "曜石黑", hex: "#1C1E22"),
-                GearColor(name: "海魂藏青", hex: "#22314A"),
-                GearColor(name: "军绿橄榄", hex: "#4F5A41"),
-                GearColor(name: "铁锈橙", hex: "#C25934")
+                GearColor(name: "Moondrop", hex: "#4C4050", imageURL: "https://images.arcteryx.com/details/1350x1710/S26-X000010552-Beta-SL-Jacket-Moondrop-Front-View.jpg"),
+                GearColor(name: "Black 曜石黑", hex: "#090E0D"),
+                GearColor(name: "Black Sapphire 藏青", hex: "#2A3137"),
+                GearColor(name: "Forage 军绿", hex: "#4B5644")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/mens/beta-lt-jacket",
-            keywords: ["硬壳", "冲锋衣", "beta", "鸟", "三层压胶", "防水"],
+            imageURL: "https://images.arcteryx.com/details/1350x1710/S26-X000010552-Beta-SL-Jacket-Moondrop-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/mens/beta-sl-jacket-0553",
+            keywords: ["硬壳", "冲锋衣", "beta", "beta sl", "鸟", "三层压胶", "防水"],
             summary: "全能轻量 3L 硬壳，城市通勤与山地暴雨通杀的毕业级外壳。"
         ),
         GearCatalogEntry(
             id: "arcteryx-beta-ar",
             name: "Beta AR Jacket",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000007082",
+            modelCode: "X000009906",
             slot: .shell,
             rarity: .legendary,
             material: .goreTex,
@@ -140,11 +144,12 @@ public enum GearCatalogService {
             scenes: [.outdoor, .rainyDay, .travel, .commute],
             seasons: [.autumn, .winter, .spring],
             defaultColors: [
-                GearColor(name: "曜石黑", hex: "#1C1E22"),
-                GearColor(name: "森林墨绿", hex: "#284B42"),
-                GearColor(name: "荒漠卡其", hex: "#B59C78")
+                GearColor(name: "Solitude / Void", hex: "#BABCC0", imageURL: "https://images.arcteryx.com/details/1350x1710/S26-X000009906-Beta-AR-Jacket-Solitude-Void-Front-View.jpg"),
+                GearColor(name: "Black 曜石黑", hex: "#090E0D"),
+                GearColor(name: "Dark Jade 墨绿", hex: "#24312D")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/mens/beta-ar-jacket",
+            imageURL: "https://images.arcteryx.com/details/1350x1710/S26-X000009906-Beta-AR-Jacket-Solitude-Void-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/mens/beta-ar-jacket-9906",
             keywords: ["硬壳", "冲锋衣", "beta ar", "gore-tex pro", "鸟", "暴雨"],
             summary: "高强度 Pro 级全天候硬壳，风暴防护拉满，耐磨耐造。"
         ),
@@ -152,7 +157,7 @@ public enum GearCatalogService {
             id: "arcteryx-atom-hoody",
             name: "Atom Hoody",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000007487",
+            modelCode: "X000009452",
             slot: .mid,
             rarity: .epic,
             material: .syntheticInsulation,
@@ -166,12 +171,13 @@ public enum GearCatalogService {
             scenes: [.commute, .outdoor, .travel, .date],
             seasons: [.autumn, .winter, .spring],
             defaultColors: [
-                GearColor(name: "曜石黑", hex: "#1C1E22"),
-                GearColor(name: "鼠尾草绿", hex: "#7F9382"),
-                GearColor(name: "荒漠卡其", hex: "#B59C78"),
-                GearColor(name: "雾影灰", hex: "#8B93A1")
+                GearColor(name: "Arctic Silk II", hex: "#EDE9E0", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009452-Atom-Hoody-Arctic-Silk-II-Women-s-Front-View.jpg"),
+                GearColor(name: "Mistline", hex: "#CCCBD9", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009452-Atom-Hoody-Mistline-Women-s-Front-View.jpg"),
+                GearColor(name: "Bracken", hex: "#7A6540", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009452-Atom-Hoody-Bracken-Women-s-Front-View.jpg"),
+                GearColor(name: "Larch", hex: "#ECA825", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009452-Atom-Hoody-Larch-Women-s-Front-View.jpg")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/mens/atom-hoody",
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009452-Atom-Hoody-Arctic-Silk-II-Women-s-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/womens/atom-hoody-9452",
             keywords: ["棉服", "atom lt", "atom hoody", "中间层", "神衣", "始祖鸟"],
             summary: "可外穿也可塞进硬壳当神级保暖中层，潮湿环境依然锁温。"
         ),
@@ -179,7 +185,7 @@ public enum GearCatalogService {
             id: "arcteryx-gamma-hoody",
             name: "Gamma Hoody",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000007462",
+            modelCode: "X000009905",
             slot: .shell,
             rarity: .epic,
             material: .syntheticShell,
@@ -193,11 +199,13 @@ public enum GearCatalogService {
             scenes: [.commute, .outdoor, .travel, .sport],
             seasons: [.spring, .autumn],
             defaultColors: [
-                GearColor(name: "炭岩灰", hex: "#434852"),
-                GearColor(name: "曜石黑", hex: "#1C1E22"),
-                GearColor(name: "军绿橄榄", hex: "#4F5A41")
+                GearColor(name: "Black", hex: "#090E0D", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009905-Gamma-Hoody-Black-Front-View.jpg"),
+                GearColor(name: "Cloud", hex: "#4F5152", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009905-Gamma-Hoody-Cloud-Front-View.jpg"),
+                GearColor(name: "Sea Salt", hex: "#D6CFBE", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009905-Gamma-Hoody-Sea-Salt-Front-View.jpg"),
+                GearColor(name: "Ultima", hex: "#320C24", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009905-Gamma-Hoody-Ultima-Front-View.jpg")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/mens/gamma-hoody",
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009905-Gamma-Hoody-Black-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/mens/gamma-hoody-9905",
             keywords: ["软壳", "gamma lt", "gamma", "始祖鸟", "防风", "春秋"],
             summary: "高弹透气软壳代表作，春秋风大微雨天气的机动之王。"
         ),
@@ -205,28 +213,32 @@ public enum GearCatalogService {
             id: "arcteryx-gamma-mx-hoody",
             name: "Gamma MX Hoody",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000007459",
+            modelCode: "X000008485",
             slot: .shell,
             rarity: .epic,
             material: .syntheticShell,
             fabricDetail: "Fortius 2.0 抓绒内里四向弹力软壳",
             stats: GearStats(warmth: 68, waterproof: 52, windproof: 85, breathability: 74, mobility: 91, versatility: 90),
             tempRange: TempRange(minC: -2, maxC: 14, extremeMinC: -12),
-            weightGrams: 570,
+            weightGrams: 585,
             retailPriceCNY: 3800,
             perks: [.dwrCoated, .articulatedFit, .windBlocker, .corduraArmor],
             styles: [.gorpcore, .techwear, .minimalist],
             scenes: [.commute, .outdoor, .travel],
             seasons: [.autumn, .winter, .spring],
             defaultColors: [
-                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
-                GearColor(name: "Forage 军绿", hex: "#4B5644"),
-                GearColor(name: "Black Sapphire 藏青", hex: "#1E2B3E"),
-                GearColor(name: "Rune 荒漠沙", hex: "#B59C78"),
-                GearColor(name: "Void 炭岩灰", hex: "#434852")
+                GearColor(name: "Black Sapphire II", hex: "#2A3137", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008485-Gamma-MX-Hoody-Black-Sapphire-II-Front-View.jpg"),
+                GearColor(name: "Dark Jade", hex: "#24312D", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008485-Gamma-MX-Hoody-Dark-Jade-Front-View.jpg"),
+                GearColor(name: "Black", hex: "#090E0D", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008485-Gamma-MX-Hoody-Black-Front-View.jpg"),
+                GearColor(name: "Sea Salt", hex: "#D6CFBE", imageURL: "https://images.arcteryx.com/details/1350x1710/S26-X000008485-Gamma-MX-Hoody-Sea-Salt-Front-View.jpg"),
+                GearColor(name: "Stoneflash", hex: "#DCE0E5", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008485-Gamma-MX-Hoody-Stoneflash-Front-View.jpg"),
+                GearColor(name: "Night Shade", hex: "#5A4E8C", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008485-Gamma-MX-Hoody-Night-Shade-Front-View.jpg"),
+                GearColor(name: "Cloud", hex: "#4F5152", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008485-Gamma-MX-Hoody-Cloud-Front-View.jpg"),
+                GearColor(name: "Spotlight", hex: "#2E2D33", imageURL: "https://images.arcteryx.com/details/1350x1710/S26-X000008485-Gamma-MX-Hoody-Spotlight-Front-View.jpg")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/mens/gamma-mx-hoody",
-            keywords: ["软壳", "gamma mx", "加绒软壳", "始祖鸟", "fortius", "秋冬"],
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008485-Gamma-MX-Hoody-Black-Sapphire-II-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/zh/shop/mens/gamma-mx-hoody-8485",
+            keywords: ["软壳", "gamma mx", "加绒软壳", "始祖鸟", "fortius", "秋冬", "black sapphire"],
             summary: "始祖鸟经典保暖防风加绒软壳，兼具高机动与耐磨抗风。"
         ),
         GearCatalogEntry(
@@ -274,12 +286,13 @@ public enum GearCatalogService {
             scenes: [.outdoor, .travel, .commute, .rainyDay],
             seasons: [.winter],
             defaultColors: [
-                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
-                GearColor(name: "Tatsu 森林绿", hex: "#3B4A3E"),
-                GearColor(name: "Bordeaux 勃艮第红", hex: "#6E2630"),
-                GearColor(name: "Arctic Silk 冰川白", hex: "#ECEEF1")
+                GearColor(name: "Arctic Silk", hex: "#EDE9E0", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009948-Andessa-Down-Jacket-Arctic-Silk-Women-s-Front-View.jpg"),
+                GearColor(name: "Kasumi", hex: "#A0ABD3", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009948-Andessa-Down-Jacket-Kasumi-Women-s-Front-View.jpg"),
+                GearColor(name: "Black", hex: "#090E0D", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009948-Andessa-Down-Jacket-Black-Women-s-Front-View.jpg"),
+                GearColor(name: "Alpine Rose", hex: "#CFB9BA", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009948-Andessa-Down-Jacket-Alpine-Rose-Women-s-Front-View.jpg")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/womens/andessa-down-jacket",
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009948-Andessa-Down-Jacket-Black-Women-s-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/womens/andessa-down-jacket-9948",
             keywords: ["andessa", "滑雪羽绒", "防水羽绒", "gore-tex", "女款", "始祖鸟", "极寒"],
             summary: "旗舰级 3L GORE-TEX 防水羽绒滑雪夹克，严寒雨雪天一步到位。"
         ),
@@ -287,7 +300,7 @@ public enum GearCatalogService {
             id: "arcteryx-alpha-sv",
             name: "Alpha SV Jacket",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000007555",
+            modelCode: "X000009899",
             slot: .shell,
             rarity: .legendary,
             material: .goreTex,
@@ -301,11 +314,13 @@ public enum GearCatalogService {
             scenes: [.outdoor, .rainyDay, .travel],
             seasons: [.autumn, .winter, .spring],
             defaultColors: [
-                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
-                GearColor(name: "24K Black 黑金", hex: "#202226"),
-                GearColor(name: "Dynasty 日落亮橙", hex: "#E06D2F")
+                GearColor(name: "24K Black", hex: "#2A292F", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009899-Alpha-SV-Jacket-24K-Black-Front-View.jpg"),
+                GearColor(name: "Larch", hex: "#ECA825", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009899-Alpha-SV-Jacket-Larch-Front-View.jpg"),
+                GearColor(name: "Stoneflash", hex: "#DCE0E5", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009899-Alpha-SV-Jacket-Stoneflash-Front-View.jpg"),
+                GearColor(name: "Spotlight", hex: "#2E2D33", imageURL: "https://images.arcteryx.com/details/1350x1710/S26-X000009899-Alpha-SV-Jacket-Spotlight-Front-View.jpg")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/mens/alpha-sv-jacket",
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000009899-Alpha-SV-Jacket-24K-Black-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/mens/alpha-sv-jacket-9899",
             keywords: ["alpha sv", "硬壳", "天花板", "gore-tex pro", "始祖鸟", "暴雨"],
             summary: "始祖鸟镇店之宝 N100d 旗舰硬壳，极端暴风雪环境终极护甲。"
         ),
@@ -313,7 +328,7 @@ public enum GearCatalogService {
             id: "arcteryx-thorium-hoody",
             name: "Thorium Hoody",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000007381",
+            modelCode: "X000010657",
             slot: .shell,
             rarity: .legendary,
             material: .down,
@@ -327,11 +342,13 @@ public enum GearCatalogService {
             scenes: [.commute, .outdoor, .travel],
             seasons: [.winter],
             defaultColors: [
-                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
-                GearColor(name: "Black Sapphire 藏青", hex: "#1E2B3E"),
-                GearColor(name: "Forage 军绿", hex: "#4B5644")
+                GearColor(name: "Black", hex: "#090E0D", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010657-Thorium-Hoody-Black-Front-View.jpg"),
+                GearColor(name: "Sea Salt", hex: "#D6CFBE", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010657-Thorium-Hoody-Sea-Salt-Front-View.jpg"),
+                GearColor(name: "Bracken", hex: "#7A6540", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010657-Thorium-Hoody-Bracken-Front-View.jpg"),
+                GearColor(name: "Blurple", hex: "#55547F", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010657-Thorium-Hoody-Blurple-Front-View.jpg")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/mens/thorium-hoody",
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010657-Thorium-Hoody-Black-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/mens/thorium-hoody-0657",
             keywords: ["thorium", "羽绒服", "750蓬", "始祖鸟", "冬季"],
             summary: "比 Cerium 更耐磨耐造的冬季主力羽绒服，适合北方严寒单穿。"
         ),
@@ -379,11 +396,13 @@ public enum GearCatalogService {
             scenes: [.commute, .outdoor, .travel],
             seasons: [.winter],
             defaultColors: [
-                GearColor(name: "曜石黑", hex: "#1C1E22"),
-                GearColor(name: "森林墨绿", hex: "#284B42"),
-                GearColor(name: "海魂藏青", hex: "#22314A")
+                GearColor(name: "Black", hex: "#090E0D", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010554-Cerium-Hoody-Black-Women-s-Front-View.jpg"),
+                GearColor(name: "Mongoose", hex: "#5D5348", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010554-Cerium-Hoody-Mongoose-Women-s-Front-View.jpg"),
+                GearColor(name: "Mistline", hex: "#CCCBD9", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010554-Cerium-Hoody-Mistline-Women-s-Front-View.jpg"),
+                GearColor(name: "Blurple", hex: "#55547F", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010554-Cerium-Hoody-Blurple-Women-s-Front-View.jpg")
             ],
-            officialURL: "https://arcteryx.com/us/en/shop/mens/cerium-hoody",
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010554-Cerium-Hoody-Black-Women-s-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/womens/cerium-hoody-0554",
             keywords: ["羽绒", "鹅绒", "850", "cerium", "轻量化羽绒", "始祖鸟"],
             summary: "极轻量 850 蓬鹅绒服，暖重比爆表，可压缩收纳进小袋。"
         ),
@@ -391,7 +410,7 @@ public enum GearCatalogService {
             id: "arcteryx-kyanite-hoody",
             name: "Kyanite Hoody",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000007454",
+            modelCode: "X000008446",
             slot: .mid,
             rarity: .rare,
             material: .fleece,
@@ -405,10 +424,13 @@ public enum GearCatalogService {
             scenes: [.commute, .outdoor, .casualHome, .travel],
             seasons: [.spring, .autumn, .winter],
             defaultColors: [
-                GearColor(name: "炭岩灰", hex: "#434852"),
-                GearColor(name: "骨白米", hex: "#DFD7C8"),
-                GearColor(name: "军绿橄榄", hex: "#4F5A41")
+                GearColor(name: "Black", hex: "#090E0D", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008446-Kyanite-Hoody-Black-Front-View.jpg"),
+                GearColor(name: "Cloud", hex: "#4F5152", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008446-Kyanite-Hoody-Cloud-Front-View.jpg"),
+                GearColor(name: "Bracken", hex: "#7A6540", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008446-Kyanite-Hoody-Bracken-Front-View.jpg"),
+                GearColor(name: "Ultima", hex: "#320C24", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008446-Kyanite-Hoody-Ultima-Front-View.jpg")
             ],
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000008446-Kyanite-Hoody-Black-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/mens/kyanite-hoody-8446",
             keywords: ["抓绒", "polartec", "kyanite", "中层", "始祖鸟"],
             summary: "亲肤弹力抓绒，室内单穿舒适，寒冬塞进外壳不显臃肿。"
         ),
@@ -416,7 +438,7 @@ public enum GearCatalogService {
             id: "arcteryx-gamma-pant",
             name: "Gamma Pant",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000007189",
+            modelCode: "X000010481",
             slot: .bottom,
             rarity: .epic,
             material: .syntheticShell,
@@ -430,10 +452,13 @@ public enum GearCatalogService {
             scenes: [.commute, .outdoor, .travel, .rainyDay],
             seasons: [.spring, .autumn, .winter],
             defaultColors: [
-                GearColor(name: "曜石黑", hex: "#1C1E22"),
-                GearColor(name: "炭岩灰", hex: "#434852"),
-                GearColor(name: "荒漠卡其", hex: "#B59C78")
+                GearColor(name: "Black", hex: "#090E0D", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010481-Gamma-Pant-Black-Front-View.jpg"),
+                GearColor(name: "Cloud", hex: "#4F5152", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010481-Gamma-Pant-Cloud-Front-View.jpg"),
+                GearColor(name: "Black Sapphire", hex: "#323441", imageURL: "https://images.arcteryx.com/details/1350x1710/S26-X000010481-Gamma-Pant-Black-Sapphire-Front-View.jpg"),
+                GearColor(name: "Rune", hex: "#A79E92", imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010481-Gamma-Pant-Rune-Front-View.jpg")
             ],
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F26-X000010481-Gamma-Pant-Black-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/mens/gamma-pant-0481",
             keywords: ["软壳裤", "gamma", "神裤", "户外裤", "始祖鸟"],
             summary: "立体剪裁四向弹力户外长裤，防泼水耐磨，通勤徒步无缝切换。"
         ),
@@ -441,7 +466,7 @@ public enum GearCatalogService {
             id: "arcteryx-mantis-26",
             name: "Mantis 26 Backpack",
             brand: "Arc'teryx 始祖鸟",
-            modelCode: "X000006044",
+            modelCode: "X000009825",
             slot: .bag,
             rarity: .rare,
             material: .syntheticShell,
@@ -455,15 +480,204 @@ public enum GearCatalogService {
             scenes: [.commute, .travel, .outdoor, .business],
             seasons: [.spring, .summer, .autumn, .winter],
             defaultColors: [
-                GearColor(name: "曜石黑", hex: "#1C1E22"),
-                GearColor(name: "荒漠卡其", hex: "#B59C78"),
-                GearColor(name: "雾影灰", hex: "#8B93A1")
+                GearColor(name: "Black", hex: "#090E0D", imageURL: "https://images.arcteryx.com/details/1350x1710/F25-X000009825-Mantis-26-Backpack-Black-Front-View.jpg"),
+                GearColor(name: "Rune 荒漠卡其", hex: "#B59C78"),
+                GearColor(name: "Cloud 雾影灰", hex: "#8B93A1")
             ],
+            imageURL: "https://images.arcteryx.com/details/1350x1710/F25-X000009825-Mantis-26-Backpack-Black-Front-View.jpg",
+            officialURL: "https://arcteryx.com/us/en/shop/mantis-26-backpack-9825",
             keywords: ["双肩包", "背包", "mantis", "26l", "通勤包", "始祖鸟"],
             summary: "26L 城市通勤与周末轻徒步黄金容量背包，背负舒适颜值高。"
         ),
 
         // MARK: - Patagonia 巴塔哥尼亚
+        GearCatalogEntry(
+            id: "patagonia-r1-air-zip-neck",
+            name: "R1 Air Zip-Neck",
+            brand: "Patagonia 巴塔哥尼亚",
+            modelCode: "40245",
+            slot: .mid,
+            rarity: .epic,
+            material: .fleece,
+            fabricDetail: "5.7oz 100% 再生聚酯中空锯齿抓绒 (HeiQ Pure 抑菌)",
+            stats: GearStats(warmth: 66, waterproof: 10, windproof: 26, breathability: 95, mobility: 94, versatility: 88),
+            tempRange: TempRange(minC: 4, maxC: 18, extremeMinC: -12),
+            weightGrams: 289,
+            retailPriceCNY: 1399,
+            perks: [.quickDry, .odorControl, .packable, .breathableMesh, .machineWashable],
+            styles: [.gorpcore, .sporty, .minimalist],
+            scenes: [.outdoor, .commute, .sport, .travel],
+            seasons: [.autumn, .winter, .spring],
+            defaultColors: [
+                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
+                GearColor(name: "Pitch Blue 深海蓝", hex: "#263B59"),
+                GearColor(name: "Forge Grey 锻造灰", hex: "#4A4F55"),
+                GearColor(name: "Basin Green 松林绿", hex: "#3F5446")
+            ],
+            officialURL: "https://www.patagonia.com/product/mens-r1-air-zip-neck-fleece/40245.html",
+            keywords: ["r1 air", "巴塔", "抓绒", "动态保暖", "中空绒", "半拉链", "徒步中层"],
+            summary: "户外动态保暖天花板，锯齿中空纱极速排汗不闷热，硬壳最佳内胆。"
+        ),
+        GearCatalogEntry(
+            id: "patagonia-r1-air-hoody",
+            name: "R1 Air Full-Zip Hoody",
+            brand: "Patagonia 巴塔哥尼亚",
+            modelCode: "40255",
+            slot: .mid,
+            rarity: .epic,
+            material: .fleece,
+            fabricDetail: "5.7oz 100% 再生聚酯中空锯齿抓绒 + 贴合风帽",
+            stats: GearStats(warmth: 70, waterproof: 10, windproof: 28, breathability: 94, mobility: 93, versatility: 90),
+            tempRange: TempRange(minC: 2, maxC: 17, extremeMinC: -14),
+            weightGrams: 366,
+            retailPriceCNY: 1699,
+            perks: [.quickDry, .odorControl, .packable, .breathableMesh, .machineWashable],
+            styles: [.gorpcore, .sporty, .minimalist],
+            scenes: [.outdoor, .commute, .sport, .travel],
+            seasons: [.autumn, .winter, .spring],
+            defaultColors: [
+                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
+                GearColor(name: "Forge Grey 锻造灰", hex: "#4A4F55"),
+                GearColor(name: "Pitch Blue 深海蓝", hex: "#263B59"),
+                GearColor(name: "Oar Tan 卡其沙", hex: "#B59C78")
+            ],
+            officialURL: "https://www.patagonia.com/product/mens-r1-air-full-zip-hoody/40255.html",
+            keywords: ["r1 air", "连帽", "全拉链", "巴塔", "抓绒", "中层"],
+            summary: "R1 Air 全拉链连帽版，穿脱方便，早晚通勤与高海拔拉练通吃。"
+        ),
+        GearCatalogEntry(
+            id: "patagonia-r2-techface-hoody",
+            name: "R2 TechFace Hoody",
+            brand: "Patagonia 巴塔哥尼亚",
+            modelCode: "83730",
+            slot: .shell,
+            rarity: .epic,
+            material: .syntheticShell,
+            fabricDetail: "7.6oz 高蓬松格绒 + 耐磨防风软壳面布 + DWR",
+            stats: GearStats(warmth: 76, waterproof: 46, windproof: 78, breathability: 82, mobility: 92, versatility: 90),
+            tempRange: TempRange(minC: 0, maxC: 15, extremeMinC: -12),
+            weightGrams: 485,
+            retailPriceCNY: 1999,
+            perks: [.dwrCoated, .windBlocker, .articulatedFit, .corduraArmor, .quickDry],
+            styles: [.gorpcore, .techwear, .sporty],
+            scenes: [.outdoor, .commute, .travel, .sport],
+            seasons: [.autumn, .winter, .spring],
+            defaultColors: [
+                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
+                GearColor(name: "Smolder Blue 烟熏蓝", hex: "#3A4E63"),
+                GearColor(name: "Pine Needle Green 松针绿", hex: "#3B4A3E"),
+                GearColor(name: "Nouveau Green 鼠尾草绿", hex: "#6F8374")
+            ],
+            officialURL: "https://www.patagonia.com/product/mens-r2-techface-hoody/83730.html",
+            keywords: ["r2 techface", "r2", "巴塔", "抓绒软壳", "防风抓绒", "连帽"],
+            summary: "兼顾抓绒保暖与软壳防风耐磨的跨界神衣，对标 Gamma MX 的高性价比之选。"
+        ),
+        GearCatalogEntry(
+            id: "patagonia-r2-techface-jacket",
+            name: "R2 TechFace Jacket",
+            brand: "Patagonia 巴塔哥尼亚",
+            modelCode: "83625",
+            slot: .mid,
+            rarity: .epic,
+            material: .syntheticShell,
+            fabricDetail: "7.6oz 高蓬松格绒 + 耐磨软壳面布 + DWR（立领无帽）",
+            stats: GearStats(warmth: 74, waterproof: 44, windproof: 76, breathability: 84, mobility: 93, versatility: 92),
+            tempRange: TempRange(minC: 2, maxC: 16, extremeMinC: -10),
+            weightGrams: 380,
+            retailPriceCNY: 1799,
+            perks: [.dwrCoated, .windBlocker, .articulatedFit, .quickDry],
+            styles: [.gorpcore, .minimalist, .smartCasual],
+            scenes: [.commute, .outdoor, .travel],
+            seasons: [.autumn, .winter, .spring],
+            defaultColors: [
+                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
+                GearColor(name: "Smolder Blue 烟熏蓝", hex: "#3A4E63"),
+                GearColor(name: "Forge Grey 锻造灰", hex: "#4A4F55")
+            ],
+            officialURL: "https://www.patagonia.com/product/mens-r2-techface-jacket/83625.html",
+            keywords: ["r2 techface", "r2", "立领", "巴塔", "抓绒", "中层"],
+            summary: "无帽立领版 R2 TechFace，塞进硬壳领口完全不打架，通勤利落。"
+        ),
+        GearCatalogEntry(
+            id: "patagonia-houdini-jacket",
+            name: "Houdini Jacket 皮肤风衣",
+            brand: "Patagonia 巴塔哥尼亚",
+            modelCode: "24142",
+            slot: .shell,
+            rarity: .rare,
+            material: .syntheticShell,
+            fabricDetail: "1.2oz 100% 再生防撕裂尼龙 + DWR",
+            stats: GearStats(warmth: 18, waterproof: 44, windproof: 90, breathability: 72, mobility: 96, versatility: 88),
+            tempRange: TempRange(minC: 12, maxC: 26, extremeMinC: 4),
+            weightGrams: 105,
+            retailPriceCNY: 999,
+            perks: [.packable, .windBlocker, .dwrCoated, .uvProtection, .reflective],
+            styles: [.gorpcore, .sporty, .minimalist],
+            scenes: [.sport, .outdoor, .travel, .commute],
+            seasons: [.spring, .summer, .autumn],
+            defaultColors: [
+                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
+                GearColor(name: "Abundant Blue 晴空蓝", hex: "#3C6E9C"),
+                GearColor(name: "Thermal Blue 冰河蓝", hex: "#6CA6CD"),
+                GearColor(name: "Clement Blue", hex: "#507898")
+            ],
+            officialURL: "https://www.patagonia.com/product/mens-houdini-windbreaker-jacket/24142.html",
+            keywords: ["houdini", "皮肤衣", "风衣", "超轻", "105g", "巴塔", "越野跑"],
+            summary: "仅 105g 可塞进胸袋挂钥匙扣，春夏防风防晒防阵雨常备皮肤衣。"
+        ),
+        GearCatalogEntry(
+            id: "patagonia-down-sweater-hoody",
+            name: "Down Sweater Hoody",
+            brand: "Patagonia 巴塔哥尼亚",
+            modelCode: "84702",
+            slot: .shell,
+            rarity: .epic,
+            material: .down,
+            fabricDetail: "800FP 鹅绒 + NetPlus 再生渔网尼龙",
+            stats: GearStats(warmth: 91, waterproof: 34, windproof: 84, breathability: 48, mobility: 78, versatility: 88),
+            tempRange: TempRange(minC: -12, maxC: 6, extremeMinC: -22),
+            weightGrams: 420,
+            retailPriceCNY: 2799,
+            perks: [.gooseDown850, .packable, .windBlocker, .dwrCoated],
+            styles: [.gorpcore, .minimalist, .vintage],
+            scenes: [.commute, .outdoor, .travel],
+            seasons: [.winter],
+            defaultColors: [
+                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
+                GearColor(name: "Navy Blue 藏青", hex: "#22314A"),
+                GearColor(name: "Pine Needle Green 松针绿", hex: "#3B4A3E")
+            ],
+            officialURL: "https://www.patagonia.com/product/mens-down-sweater-hoody/84702.html",
+            keywords: ["down sweater", "排骨羽绒", "800蓬", "巴塔", "羽绒服"],
+            summary: "巴塔经典 800 蓬排骨羽绒，轻盈耐穿，环保渔网面料抗撕裂。"
+        ),
+        GearCatalogEntry(
+            id: "patagonia-baggies-5",
+            name: "Baggies Shorts 5\" 速干短裤",
+            brand: "Patagonia 巴塔哥尼亚",
+            modelCode: "57022",
+            slot: .bottom,
+            rarity: .uncommon,
+            material: .syntheticShell,
+            fabricDetail: "4.5oz NetPlus 再生尼龙 + 快干网衬 + DWR",
+            stats: GearStats(warmth: 8, waterproof: 40, windproof: 35, breathability: 92, mobility: 96, versatility: 90),
+            tempRange: TempRange(minC: 22, maxC: 38, extremeMinC: 18),
+            weightGrams: 204,
+            retailPriceCNY: 599,
+            perks: [.quickDry, .dwrCoated, .machineWashable],
+            styles: [.gorpcore, .sporty, .streetwear],
+            scenes: [.casualHome, .travel, .sport, .outdoor],
+            seasons: [.summer],
+            defaultColors: [
+                GearColor(name: "Black 曜石黑", hex: "#1C1E22"),
+                GearColor(name: "Ash Tan 卡其灰", hex: "#B59C78"),
+                GearColor(name: "Tidepool Blue 潮池蓝", hex: "#4A6E96"),
+                GearColor(name: "Basin Green 松林绿", hex: "#3F5446")
+            ],
+            officialURL: "https://www.patagonia.com/product/mens-baggies-shorts-5-inch/57022.html",
+            keywords: ["baggies", "短裤", "巴塔", "速干", "沙滩裤", "夏季"],
+            summary: "水陆两栖夏日神裤，速干耐磨，山系露营与日常休闲出镜率拉满。"
+        ),
         GearCatalogEntry(
             id: "patagonia-better-sweater",
             name: "Better Sweater 1/4-Zip",

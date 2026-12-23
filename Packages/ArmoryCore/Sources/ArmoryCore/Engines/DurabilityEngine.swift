@@ -113,4 +113,36 @@ public enum DurabilityEngine {
         let typicalLoss = max(0.15, wearLoss(for: item, scene: item.scenes.first ?? .commute))
         return Int((remainingPoints / typicalLoss).rounded(.down))
     }
+
+    /// 重置穿着记录（清空穿着日志与次数）
+    public static func resetWearHistory(on item: inout GearItem) {
+        item.wearLogs = []
+        item.wearCount = 0
+        item.lastWornDate = nil
+        if item.status == .equipped {
+            item.status = .ready
+        }
+    }
+
+    /// 重置清洗记录（清零距上次清洗计数并移除清洗/拒水保养日志）
+    public static func resetWashHistory(on item: inout GearItem) {
+        item.wearsSinceWash = 0
+        item.lastWashedDate = nil
+        item.maintenanceLogs.removeAll { $0.action == .wash || $0.action == .dwrReproof }
+        if item.status == .washing {
+            item.status = .ready
+        }
+    }
+
+    /// 重置全部记录并恢复满耐久
+    public static func resetAllRecords(on item: inout GearItem) {
+        resetWearHistory(on: &item)
+        item.wearsSinceWash = 0
+        item.lastWashedDate = nil
+        item.maintenanceLogs = []
+        item.durability = item.maxDurability
+        if item.status == .washing || item.status == .repairing || item.status == .equipped {
+            item.status = .ready
+        }
+    }
 }

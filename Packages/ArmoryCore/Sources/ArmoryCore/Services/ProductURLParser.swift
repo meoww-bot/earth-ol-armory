@@ -51,7 +51,7 @@ public enum ProductURLParser {
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", forHTTPHeaderField: "Accept")
         request.setValue("zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7", forHTTPHeaderField: "Accept-Language")
-        request.setValue("EarthOLArmory/1.0 (Personal Wardrobe Catalog)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
 
         let data: Data
         let response: URLResponse
@@ -92,20 +92,42 @@ public enum ProductURLParser {
         var currency: CurrencyCode = guessCurrency(from: url)
         var imageURL: String?
         var colorText: String?
+        var selectedOfficialColor: GearColor?
+        var officialColors: [GearColor] = []
+        var parsedWeightGrams: Int?
         var sourceLabel = "网页元数据"
         var warnings: [String] = []
 
-        // 1. 优先尝试 JSON-LD schema.org/Product
+        // 0. 优先解析 Next.js __NEXT_DATA__（始祖鸟等现代官网包含全量官方配色、色值、配色专属图与克重）
+        if let nextData = extractNextDataProduct(from: html, url: url) {
+            sourceLabel = "官网结构化数据 (__NEXT_DATA__)"
+            if let n = nextData.name, !n.isEmpty { title = n }
+            if let sku = nextData.sku, !sku.isEmpty { modelCode = sku }
+            if let d = nextData.description, !d.isEmpty { desc = d }
+            if let p = nextData.price { price = p }
+            if let c = nextData.currency { currency = c }
+            if let img = nextData.imageURL, !img.isEmpty { imageURL = img }
+            if let w = nextData.weightGrams { parsedWeightGrams = w }
+            if !nextData.officialColors.isEmpty {
+                officialColors = nextData.officialColors
+            }
+            if let sel = nextData.selectedColor {
+                selectedOfficialColor = sel
+                colorText = sel.name
+            }
+        }
+
+        // 1. 尝试 JSON-LD schema.org/Product 补缺
         if let jsonLD = extractProductJSONLD(from: html) {
-            sourceLabel = "JSON-LD 结构化数据"
-            title = jsonLD.name ?? ""
-            brand = jsonLD.brand ?? ""
-            modelCode = jsonLD.sku ?? ""
-            desc = jsonLD.description ?? ""
-            price = jsonLD.price
-            if let cur = jsonLD.currency { currency = cur }
-            imageURL = jsonLD.imageURL
-            colorText = jsonLD.color
+            if sourceLabel == "网页元数据" { sourceLabel = "JSON-LD 结构化数据" }
+            if title.isEmpty { title = jsonLD.name ?? "" }
+            if brand.isEmpty { brand = jsonLD.brand ?? "" }
+            if modelCode.isEmpty { modelCode = jsonLD.sku ?? "" }
+            if desc.isEmpty { desc = jsonLD.description ?? "" }
+            if price == nil { price = jsonLD.price }
+            if let cur = jsonLD.currency, sourceLabel == "JSON-LD 结构化数据" { currency = cur }
+            if imageURL == nil { imageURL = jsonLD.imageURL }
+            if colorText == nil { colorText = jsonLD.color }
         }
 
         // 2. 用 OpenGraph / Twitter meta 补缺
@@ -167,14 +189,17 @@ public enum ProductURLParser {
 
         let suggested: GearItem
         if let hit = catalogHit {
-            let color = colorText.flatMap { GearColor.matchFromText($0) }
+            let color = selectedOfficialColor
+                ?? colorText.flatMap { GearColor.matchFromText($0) }
                 ?? GearColor.matchFromText(combinedText)
                 ?? hit.defaultColors.first
                 ?? GearColor(name: "曜石黑", hex: "#1C1E22")
             var item = hit.toGearItem(color: color, purchasePrice: price ?? hit.retailPriceCNY)
             item.currency = price != nil ? currency : .CNY
             item.sourceURL = url.absoluteString
-            item.remoteImageURL = imageURL
+            if let img = imageURL ?? color.imageURL { item.remoteImageURL = img }
+            if !officialColors.isEmpty { item.officialColors = officialColors }
+            if let w = parsedWeightGrams { item.weightGrams = w }
             if !modelCode.isEmpty { item.modelCode = modelCode }
             if !desc.isEmpty { item.notes = desc }
             suggested = item
@@ -182,7 +207,8 @@ public enum ProductURLParser {
         } else {
             let approxCNY = price.map { $0 * currency.approxRateToCNY }
             let inferred = AttributeInferrer.infer(from: combinedText, priceCNY: approxCNY)
-            let color = colorText.flatMap { GearColor.matchFromText($0) }
+            let color = selectedOfficialColor
+                ?? colorText.flatMap { GearColor.matchFromText($0) }
                 ?? inferred.inferredColor
                 ?? GearColor(name: "曜石黑", hex: "#1C1E22")
             suggested = GearItem(
@@ -192,11 +218,13 @@ public enum ProductURLParser {
                 slot: inferred.slot,
                 rarity: inferred.rarity,
                 primaryColor: color,
-                remoteImageURL: imageURL,
+                officialColors: officialColors.isEmpty ? nil : officialColors,
+                remoteImageURL: imageURL ?? color.imageURL,
                 stats: inferred.stats,
                 tempRange: inferred.tempRange,
                 material: inferred.material,
                 fabricDetail: extractFabricHint(from: combinedText),
+                weightGrams: parsedWeightGrams,
                 perks: inferred.perks,
                 styles: inferred.styles,
                 scenes: inferred.scenes,
@@ -280,6 +308,114 @@ public enum ProductURLParser {
             warnings: price == nil ? ["未检测到价格，请入库前补充实付价格。"] : [],
             suggestedItem: item
         )
+    }
+
+    // MARK: - Next.js __NEXT_DATA__ 解析（始祖鸟等现代官网全量配色与图片）
+
+    private struct NextDataProduct {
+        var name: String?
+        var sku: String?
+        var description: String?
+        var price: Double?
+        var currency: CurrencyCode?
+        var imageURL: String?
+        var weightGrams: Int?
+        var selectedColor: GearColor?
+        var officialColors: [GearColor] = []
+    }
+
+    private static func extractNextDataProduct(from html: String, url: URL) -> NextDataProduct? {
+        guard let regex = try? NSRegularExpression(
+            pattern: "<script[^>]*id=[\"']__NEXT_DATA__[\"'][^>]*>([\\s\\S]*?)</script>",
+            options: [.caseInsensitive]
+        ) else { return nil }
+
+        let ns = html as NSString
+        guard let match = regex.firstMatch(in: html, range: NSRange(location: 0, length: ns.length)),
+              match.numberOfRanges >= 2 else { return nil }
+
+        let rawJSON = ns.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let data = rawJSON.data(using: .utf8),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let props = root["props"] as? [String: Any],
+              let pageProps = props["pageProps"] as? [String: Any] else { return nil }
+
+        let productDict: [String: Any]?
+        if let dict = pageProps["product"] as? [String: Any] {
+            productDict = dict
+        } else if let str = pageProps["product"] as? String,
+                  let pData = str.data(using: .utf8),
+                  let dict = try? JSONSerialization.jsonObject(with: pData) as? [String: Any] {
+            productDict = dict
+        } else {
+            productDict = nil
+        }
+        guard let prod = productDict else { return nil }
+
+        var result = NextDataProduct()
+        result.name = (prod["name"] as? String) ?? (prod["marketingName"] as? String)
+        result.sku = prod["id"] as? String
+        result.description = prod["description"] as? String
+
+        if let p = prod["discountPrice"] as? Double, p > 0 {
+            result.price = p
+        } else if let p = prod["price"] as? Double, p > 0 {
+            result.price = p
+        } else if let p = prod["price"] as? NSNumber, p.doubleValue > 0 {
+            result.price = p.doubleValue
+        }
+        if let cur = prod["currencyCode"] as? String {
+            result.currency = CurrencyCode(rawValue: cur.uppercased())
+        }
+
+        // 解析克重，例如 "585g / 1 lb 4.6 oz"
+        if let weightDict = prod["weight"] as? [String: Any],
+           let wVal = weightDict["value"] as? String,
+           let wRegex = try? NSRegularExpression(pattern: "([0-9]{2,4})\\s*g", options: [.caseInsensitive]) {
+            let wNS = wVal as NSString
+            if let wm = wRegex.firstMatch(in: wVal, range: NSRange(location: 0, length: wNS.length)) {
+                result.weightGrams = Int(wNS.substring(with: wm.range(at: 1)))
+            }
+        }
+
+        // 读取 URL 中的 ?colour=773 或 ?color=...
+        let queryColourID = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?
+            .first(where: { ["colour", "color", "colourid", "colorid"].contains($0.name.lowercased()) })?
+            .value
+        let fallbackColourID = (prod["selectedColourId"] as? String) ?? (prod["selectedColourId"] as? NSNumber)?.stringValue
+        let targetColourID = queryColourID ?? fallbackColourID
+
+        if let colourOptions = prod["colourOptions"] as? [[String: Any]] {
+            var parsedColors: [GearColor] = []
+            for opt in colourOptions {
+                let optID = (opt["id"] as? String) ?? (opt["id"] as? NSNumber)?.stringValue ?? ""
+                let heroImg = ((opt["heroImage"] as? [String: Any])?["image"] as? [String: Any])
+                let label = (opt["label"] as? String)
+                    ?? (opt["name"] as? String)
+                    ?? (heroImg?["alt"] as? String)
+                    ?? ""
+                let hex = (opt["hexCode"] as? String) ?? "#1C1E22"
+                let imgURL = heroImg?["url"] as? String
+                guard !label.isEmpty else { continue }
+                let gearColor = GearColor(name: label, hex: hex, imageURL: imgURL)
+                parsedColors.append(gearColor)
+                if let target = targetColourID, !target.isEmpty,
+                   (optID.caseInsensitiveCompare(target) == .orderedSame || label.caseInsensitiveCompare(target) == .orderedSame) {
+                    result.selectedColor = gearColor
+                    if let imgURL, !imgURL.isEmpty {
+                        result.imageURL = imgURL
+                    }
+                }
+            }
+            result.officialColors = parsedColors
+            if result.selectedColor == nil, let first = parsedColors.first {
+                result.selectedColor = first
+                result.imageURL = result.imageURL ?? first.imageURL
+            }
+        }
+
+        return result
     }
 
     // MARK: - JSON-LD & Meta 解析内部工具

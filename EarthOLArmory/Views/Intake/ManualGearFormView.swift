@@ -327,6 +327,11 @@ struct ManualGearFormView: View {
     private func colorCircleButton(_ color: GearColor, width: CGFloat) -> some View {
         Button {
             primaryColor = color
+            if let colorwayImg = color.imageURL, !colorwayImg.isEmpty {
+                remoteImageURL = colorwayImg
+                pickedImage = nil
+                existingImageFileName = nil
+            }
         } label: {
             VStack(spacing: 3) {
                 Circle()
