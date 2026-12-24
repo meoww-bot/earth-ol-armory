@@ -148,7 +148,7 @@ struct WeatherBannerView: View {
 }
 
 /// 城市搜索与切换弹窗
-private struct CityPickerSheet: View {
+struct CityPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var viewModel: AppViewModel
     @State private var query = ""

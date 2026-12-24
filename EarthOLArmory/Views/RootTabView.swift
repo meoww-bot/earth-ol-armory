@@ -9,14 +9,13 @@ struct RootTabView: View {
         ZStack(alignment: .top) {
             TabView(selection: $selectedTab) {
                 NavigationStack {
-                    DashboardView(
+                    RPGCharacterLoadoutView(
                         viewModel: viewModel,
-                        onJumpToBuilder: { selectedTab = 2 },
                         onOpenAddGear: { showAddGear = true }
                     )
                 }
                 .tabItem {
-                    Label("总览", systemImage: "shield.lefthalf.filled")
+                    Label("角色", systemImage: "figure.stand")
                 }
                 .tag(0)
 
@@ -27,7 +26,7 @@ struct RootTabView: View {
                     )
                 }
                 .tabItem {
-                    Label("装备库", systemImage: "square.grid.2x2.fill")
+                    Label("背包", systemImage: "backpack.fill")
                 }
                 .tag(1)
 
@@ -35,7 +34,7 @@ struct RootTabView: View {
                     OutfitBuilderView(viewModel: viewModel)
                 }
                 .tabItem {
-                    Label("智能出装", systemImage: "sparkles")
+                    Label("工坊", systemImage: "sparkles")
                 }
                 .tag(2)
 

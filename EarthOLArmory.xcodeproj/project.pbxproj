@@ -15,12 +15,15 @@
 		68B5262A873B3B6ABA594C74 /* ImageStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B134E748CB5D4EC589199EFC /* ImageStorage.swift */; };
 		B0566F461C3F530D48149730 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DE289E37F9450C95046BBC /* KeychainHelper.swift */; };
 		8EC22C0AADB15D8BBEE8828F /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E671B23CF650F60B2D0203 /* LocationManager.swift */; };
+		E0EB38E7BFE46D935A6EBDDD /* SceneKitCharacterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DF18FCEDDFDA0CF8D3FCCD9 /* SceneKitCharacterView.swift */; };
 		239AAFBC62DC51C7A6542427 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */; };
 		DE083ABC5B684DE4632FBB0B /* iCloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */; };
 		CE7368D53C1386927B78C37E /* RPGTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529ED7A8AB0CA5E10E755659 /* RPGTheme.swift */; };
 		1B1C6FE431E7C43EC085EF4A /* ArmoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B129414AC1C11B76E2CDF51 /* ArmoryListView.swift */; };
 		84686B4B4C65ED86EB95C162 /* GearCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECE66E4CCCBB71541A1C001A /* GearCardView.swift */; };
 		442B8213EF0ACD9AC28488A1 /* GearDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 462F6EDDB330C78FFC639E6C /* GearDetailView.swift */; };
+		FEAC15B98C08D10D8BFF3847 /* BodyCalibrationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8CE8AB3E7B3DAB63356733B /* BodyCalibrationSheet.swift */; };
+		2449A7BDB400541EB503BF7B /* RPGCharacterLoadoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F2226C7E6CB3928BAB02C9 /* RPGCharacterLoadoutView.swift */; };
 		55908AD7DE1199029E8A8910 /* ColorSwatchBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45EE8E4D8ABF2DA034F3D8B6 /* ColorSwatchBadge.swift */; };
 		FE8F429F249EF3CC5519DCDF /* DurabilityBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05CD91C24FECCDA796C6392F /* DurabilityBar.swift */; };
 		DD541A85DB9D93333ABCA1F8 /* GearThumbnailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B34C4E142216C78D2ADCF4 /* GearThumbnailView.swift */; };
@@ -56,12 +59,15 @@
 		B134E748CB5D4EC589199EFC /* ImageStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageStorage.swift"; sourceTree = "<group>"; };
 		E0DE289E37F9450C95046BBC /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeychainHelper.swift"; sourceTree = "<group>"; };
 		93E671B23CF650F60B2D0203 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocationManager.swift"; sourceTree = "<group>"; };
+		0DF18FCEDDFDA0CF8D3FCCD9 /* SceneKitCharacterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SceneKitCharacterView.swift"; sourceTree = "<group>"; };
 		B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscriptionManager.swift"; sourceTree = "<group>"; };
 		41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "iCloudSyncManager.swift"; sourceTree = "<group>"; };
 		529ED7A8AB0CA5E10E755659 /* RPGTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RPGTheme.swift"; sourceTree = "<group>"; };
 		6B129414AC1C11B76E2CDF51 /* ArmoryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ArmoryListView.swift"; sourceTree = "<group>"; };
 		ECE66E4CCCBB71541A1C001A /* GearCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GearCardView.swift"; sourceTree = "<group>"; };
 		462F6EDDB330C78FFC639E6C /* GearDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GearDetailView.swift"; sourceTree = "<group>"; };
+		F8CE8AB3E7B3DAB63356733B /* BodyCalibrationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BodyCalibrationSheet.swift"; sourceTree = "<group>"; };
+		34F2226C7E6CB3928BAB02C9 /* RPGCharacterLoadoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RPGCharacterLoadoutView.swift"; sourceTree = "<group>"; };
 		45EE8E4D8ABF2DA034F3D8B6 /* ColorSwatchBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ColorSwatchBadge.swift"; sourceTree = "<group>"; };
 		05CD91C24FECCDA796C6392F /* DurabilityBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DurabilityBar.swift"; sourceTree = "<group>"; };
 		B6B34C4E142216C78D2ADCF4 /* GearThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GearThumbnailView.swift"; sourceTree = "<group>"; };
@@ -139,6 +145,7 @@
 				B134E748CB5D4EC589199EFC /* ImageStorage.swift */,
 				E0DE289E37F9450C95046BBC /* KeychainHelper.swift */,
 				93E671B23CF650F60B2D0203 /* LocationManager.swift */,
+				0DF18FCEDDFDA0CF8D3FCCD9 /* SceneKitCharacterView.swift */,
 				B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */,
 				41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */,
 			);
@@ -157,6 +164,7 @@
 			isa = PBXGroup;
 			children = (
 				FBF0867D66FAB06035DF8966 /* Armory */,
+				D8421D02815BF080A54A48A8 /* Character */,
 				6106C9F184D93C7659B1FFF5 /* Components */,
 				2FB2F410FBD6BF7D809930E5 /* Dashboard */,
 				4F47C4B368DE741BED79AC2D /* Intake */,
@@ -176,6 +184,15 @@
 				462F6EDDB330C78FFC639E6C /* GearDetailView.swift */,
 			);
 			path = "Armory";
+			sourceTree = "<group>";
+		};
+		D8421D02815BF080A54A48A8 /* Character */ = {
+			isa = PBXGroup;
+			children = (
+				F8CE8AB3E7B3DAB63356733B /* BodyCalibrationSheet.swift */,
+				34F2226C7E6CB3928BAB02C9 /* RPGCharacterLoadoutView.swift */,
+			);
+			path = "Character";
 			sourceTree = "<group>";
 		};
 		6106C9F184D93C7659B1FFF5 /* Components */ = {
@@ -324,12 +341,15 @@
 				68B5262A873B3B6ABA594C74 /* ImageStorage.swift in Sources */,
 				B0566F461C3F530D48149730 /* KeychainHelper.swift in Sources */,
 				8EC22C0AADB15D8BBEE8828F /* LocationManager.swift in Sources */,
+				E0EB38E7BFE46D935A6EBDDD /* SceneKitCharacterView.swift in Sources */,
 				239AAFBC62DC51C7A6542427 /* SubscriptionManager.swift in Sources */,
 				DE083ABC5B684DE4632FBB0B /* iCloudSyncManager.swift in Sources */,
 				CE7368D53C1386927B78C37E /* RPGTheme.swift in Sources */,
 				1B1C6FE431E7C43EC085EF4A /* ArmoryListView.swift in Sources */,
 				84686B4B4C65ED86EB95C162 /* GearCardView.swift in Sources */,
 				442B8213EF0ACD9AC28488A1 /* GearDetailView.swift in Sources */,
+				FEAC15B98C08D10D8BFF3847 /* BodyCalibrationSheet.swift in Sources */,
+				2449A7BDB400541EB503BF7B /* RPGCharacterLoadoutView.swift in Sources */,
 				55908AD7DE1199029E8A8910 /* ColorSwatchBadge.swift in Sources */,
 				FE8F429F249EF3CC5519DCDF /* DurabilityBar.swift in Sources */,
 				DD541A85DB9D93333ABCA1F8 /* GearThumbnailView.swift in Sources */,

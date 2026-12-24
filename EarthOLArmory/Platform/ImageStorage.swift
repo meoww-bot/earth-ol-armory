@@ -1,4 +1,5 @@
 import UIKit
+import ArmoryCore
 
 /// 本地装备图片存储（用户照片存 Application Support，内置百科图从 App Bundle 零网络毫秒加载并内存缓存）
 enum ImageStorage {
@@ -44,6 +45,29 @@ enum ImageStorage {
     static func load(fileName: String?) -> UIImage? {
         guard let fileName, !fileName.isEmpty else { return nil }
         let url = imagesDirectory.appendingPathComponent(fileName)
+        return UIImage(contentsOfFile: url.path)
+    }
+
+    /// 导出某件装备的压缩 JPEG Data（用于 AI 真实试穿参考图）
+    static func jpegData(for item: GearItem) -> Data? {
+        let img = load(fileName: item.imageFileName)
+            ?? loadBundled(named: item.bundledImageName ?? item.primaryColor.bundledImageName)
+        return img?.jpegData(compressionQuality: 0.72)
+    }
+
+    static func saveTryOn(_ data: Data, key: String) -> UIImage? {
+        guard let image = UIImage(data: data) else { return nil }
+        let dir = imagesDirectory.appendingPathComponent("TryOnCache", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent(key)
+        if let jpg = image.jpegData(compressionQuality: 0.85) {
+            try? jpg.write(to: url, options: [.atomic])
+        }
+        return image
+    }
+
+    static func loadTryOn(key: String) -> UIImage? {
+        let url = imagesDirectory.appendingPathComponent("TryOnCache", isDirectory: true).appendingPathComponent(key)
         return UIImage(contentsOfFile: url.path)
     }
 
