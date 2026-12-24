@@ -3,41 +3,65 @@ name: iOS Build & Test
 on:
   push:
     branches: [master, main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '.gitignore'
   pull_request:
     branches: [master, main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '.gitignore'
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Runner label (default: macos-latest; use self-hosted if configured)'
+        required: false
+        default: 'macos-latest'
+        type: choice
+        options:
+          - macos-latest
+          - macos-15
+          - macos-15-intel
+          - self-hosted
+      skip_tests:
+        description: 'Skip ArmoryCore unit tests for faster IPA packaging'
+        required: false
+        default: false
+        type: boolean
+
+# 连续推送时自动取消旧的排队/运行任务，减少无效等待
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test-core:
-    name: Test ArmoryCore
-    runs-on: macos-latest
+  test-and-build:
+    name: Test & Build Unsigned IPA
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Show Swift & Xcode version
+      - name: Show Xcode & Swift version
         run: |
           xcodebuild -version
           swift --version
 
+      - name: Cache ArmoryCore SwiftPM build
+        if: ${{ !inputs.skip_tests }}
+        uses: actions/cache@v4
+        with:
+          path: Packages/ArmoryCore/.build
+          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Packages/ArmoryCore/Package.swift', 'Packages/ArmoryCore/Sources/**/*.swift', 'Packages/ArmoryCore/Tests/**/*.swift') }}
+          restore-keys: |
+            spm-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Run ArmoryCore unit tests
+        if: ${{ !inputs.skip_tests }}
         run: swift test --package-path Packages/ArmoryCore
-
-  build-ios:
-    name: Build Unsigned iOS IPA
-    runs-on: macos-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Resolve Swift packages
-        run: |
-          xcodebuild -resolvePackageDependencies \
-            -project EarthOLArmory.xcodeproj \
-            -scheme EarthOLArmory
 
       - name: Build iOS App (unsigned Release)
         run: |
@@ -60,7 +84,7 @@ jobs:
           mkdir -p build/ipa/Payload
           cp -R "$APP_PATH" build/ipa/Payload/
           cd build/ipa
-          zip -r ../EarthOLArmory-unsigned.ipa Payload
+          zip -qr -1 ../EarthOLArmory-unsigned.ipa Payload
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
