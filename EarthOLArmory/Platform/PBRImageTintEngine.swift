@@ -27,26 +27,77 @@ enum PBRImageTintEngine {
 
     // MARK: - 透明底 3D 槽位单品图标
 
+    /// 智能识别外套版型，避免把 Solano Down / Andessa / 水泽 / Atom 等光滑外层防风羽绒或棉服误渲染成排骨羽绒服
+    private static func upperShellArchetype(for item: GearItem) -> String {
+        let text = "\(item.name) \(item.brand) \(item.fabricDetail) \(item.notes)".lowercased()
+
+        // 1. 明确属于外露横排骨/绗缝格纹的羽绒服
+        let baffledPufferKeywords = [
+            "cerium", "thorium", "down sweater", "nuptse", "1996", "nano puff",
+            "superior down", "排骨", "轻型羽绒", "便携羽绒", "羽绒内胆", "绗缝", "面包服", "puffer"
+        ]
+        if baffledPufferKeywords.contains(where: { text.contains($0) }) {
+            return "puffer"
+        }
+
+        // 2. 明确属于光滑外层（无外露排骨压线）的防风/防水羽绒或棉服
+        let smoothDownKeywords = [
+            "solano", "andessa", "mizusawa", "水泽", "therme", "macai", "ralle", "piedmont",
+            "camosun", "fission", "atom", "proton", "windstopper", "infinium", "gore-tex",
+            "派克", "parka", "防水羽绒", "防风羽绒", "无缝羽绒", "光滑", "棉服", "化纤棉"
+        ]
+        let isInsulated = item.material == .down
+            || item.material == .syntheticInsulation
+            || text.contains("down")
+            || text.contains("羽绒")
+            || text.contains("atom")
+            || text.contains("棉服")
+        if isInsulated && smoothDownKeywords.contains(where: { text.contains($0) }) {
+            return "smooth_down"
+        }
+
+        // 3. 通用羽绒兜底：带较高防水指标（>=65，典型城市防风/防水派克羽绒）用光滑版；其余普通羽绒用排骨版
+        if item.material == .down {
+            return item.stats.waterproof >= 65 ? "smooth_down" : "puffer"
+        }
+        if item.material == .syntheticInsulation {
+            return "smooth_down"
+        }
+        return "hardshell"
+    }
+
+    private static func isCapHeadgear(_ item: GearItem) -> Bool {
+        let lower = item.name.lowercased()
+        return lower.contains("cap")
+            || item.name.contains("鸭舌")
+            || item.name.contains("防晒")
+            || item.name.contains("棒球")
+    }
+
     /// 根据装备的槽位、材质与名称自动匹配对应的透明底 3D 单品模型图标名
     static func slotIconName(for item: GearItem) -> String {
         let lower = item.name.lowercased()
         switch item.slot {
         case .head:
-            if lower.contains("cap") || item.name.contains("鸭舌") || item.name.contains("防晒") || item.name.contains("棒球") {
-                return "icon_cap"
-            }
-            return "icon_beanie"
+            return isCapHeadgear(item) ? "icon_cap" : "icon_beanie"
         case .shell:
-            if item.material == .down || lower.contains("down") || lower.contains("cerium") || lower.contains("thorium") || lower.contains("andessa") || item.name.contains("羽绒") || item.name.contains("棉服") {
-                return "icon_puffer"
+            if item.material == .woolCashmere || lower.contains("overcoat") || lower.contains("trench") || item.name.contains("大衣") || item.name.contains("呢") {
+                return "icon_overcoat"
             }
-            return "icon_hardshell"
+            switch upperShellArchetype(for: item) {
+            case "smooth_down": return "icon_smooth_down"
+            case "puffer": return "icon_puffer"
+            default: return "icon_hardshell"
+            }
         case .mid:
-            if item.material == .down || lower.contains("down") || item.name.contains("羽绒") {
-                return "icon_puffer"
-            }
+            let arch = upperShellArchetype(for: item)
+            if arch == "smooth_down" { return "icon_smooth_down" }
+            if arch == "puffer" { return "icon_puffer" }
             return "icon_midlayer"
         case .base:
+            if lower.contains("shirt") || lower.contains("oxford") || item.name.contains("衬衫") {
+                return "icon_shirt"
+            }
             return "icon_baselayer"
         case .bottom:
             if lower.contains("short") || lower.contains("baggies") || item.name.contains("短裤") {
@@ -56,6 +107,9 @@ enum PBRImageTintEngine {
         case .footwear:
             return "icon_sneakers"
         case .bag:
+            if lower.contains("sling") || lower.contains("crossbody") || item.name.contains("斜挎") || item.name.contains("腰包") || item.name.contains("单肩") {
+                return "icon_sling"
+            }
             return "icon_backpack"
         case .accessory:
             if lower.contains("scarf") || item.name.contains("围巾") {
@@ -82,7 +136,7 @@ enum PBRImageTintEngine {
         let prefix = gender == .female ? "female" : "male"
         let sig = equippedBySlot
             .sorted { $0.key.sortOrder < $1.key.sortOrder }
-            .map { "\($0.key.rawValue):\($0.value.material.rawValue):\($0.value.name.prefix(12)):\(GearColor.normalizedHex($0.value.primaryColor.hex))" }
+            .map { "\($0.key.rawValue):\($0.value.material.rawValue):\($0.value.name.prefix(16)):\($0.value.fabricDetail.prefix(12)):\(GearColor.normalizedHex($0.value.primaryColor.hex))" }
             .joined(separator: "|")
         let cacheKey = "\(prefix)|\(sig)" as NSString
         if let cached = composedAvatarCache.object(forKey: cacheKey) {
@@ -128,22 +182,35 @@ enum PBRImageTintEngine {
                 }
             }
 
-            // 3. 上身服装层（优先外壳；无外壳时显示中层抓绒）
+            // 3. 上身服装层（优先外壳；无外壳显示中层；仅贴身层时实时染色 T 恤）
             if let shell = equippedBySlot[.shell] {
-                let lower = shell.name.lowercased()
-                let isPuffer = shell.material == .down || lower.contains("down") || lower.contains("cerium") || lower.contains("thorium") || lower.contains("andessa") || shell.name.contains("羽绒")
-                let layerName = isPuffer ? "\(prefix)_shell_puffer" : "\(prefix)_shell_hardshell"
+                let arch = upperShellArchetype(for: shell)
+                let layerName: String
+                switch arch {
+                case "smooth_down": layerName = "\(prefix)_shell_smooth_down"
+                case "puffer": layerName = "\(prefix)_shell_puffer"
+                default: layerName = "\(prefix)_shell_hardshell"
+                }
                 let hex = GearColor.normalizedHex(shell.primaryColor.hex)
                 if let layer = tintedImage(named: layerName, subdirectory: "RPGAvatar", hexColor: hex, contrast: 1.12) {
                     layer.draw(in: rect)
                 }
             } else if let mid = equippedBySlot[.mid] {
-                let lower = mid.name.lowercased()
-                let isPuffer = mid.material == .down || lower.contains("down") || mid.name.contains("羽绒")
-                let layerName = isPuffer ? "\(prefix)_shell_puffer" : "\(prefix)_mid_fleece"
+                let arch = upperShellArchetype(for: mid)
+                let layerName: String
+                switch arch {
+                case "smooth_down": layerName = "\(prefix)_shell_smooth_down"
+                case "puffer": layerName = "\(prefix)_shell_puffer"
+                default: layerName = "\(prefix)_mid_fleece"
+                }
                 let hex = GearColor.normalizedHex(mid.primaryColor.hex)
                 if let layer = tintedImage(named: layerName, subdirectory: "RPGAvatar", hexColor: hex, contrast: 1.10) {
                     layer.draw(in: rect)
+                }
+            } else if let baseLayer = equippedBySlot[.base] {
+                let hex = GearColor.normalizedHex(baseLayer.primaryColor.hex)
+                if let tee = tintedImage(named: "\(prefix)_base_tee", subdirectory: "RPGAvatar", hexColor: hex, contrast: 1.08) {
+                    tee.draw(in: rect)
                 }
             }
 
@@ -155,10 +222,11 @@ enum PBRImageTintEngine {
                 }
             }
 
-            // 5. 头部冷帽/帽饰
+            // 5. 头部冷帽 / 鸭舌帽
             if let head = equippedBySlot[.head] {
                 let hex = GearColor.normalizedHex(head.primaryColor.hex)
-                if let hat = tintedImage(named: "\(prefix)_head_beanie", subdirectory: "RPGAvatar", hexColor: hex, contrast: 1.10) {
+                let hatName = isCapHeadgear(head) ? "\(prefix)_head_cap" : "\(prefix)_head_beanie"
+                if let hat = tintedImage(named: hatName, subdirectory: "RPGAvatar", hexColor: hex, contrast: 1.10) {
                     hat.draw(in: rect)
                 }
             }
