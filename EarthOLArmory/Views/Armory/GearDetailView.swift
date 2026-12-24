@@ -8,6 +8,7 @@ struct GearDetailView: View {
     let itemID: UUID
 
     @State private var showEditSheet = false
+    @State private var showAutoImagePicker = false
     @State private var showRepairDialog = false
     @State private var repairCostText = "0"
     @State private var showDeleteConfirm = false
@@ -59,6 +60,11 @@ struct GearDetailView: View {
                             } label: {
                                 Label("编辑装备", systemImage: "pencil")
                             }
+                            Button {
+                                showAutoImagePicker = true
+                            } label: {
+                                Label("自动获取图片", systemImage: "sparkles")
+                            }
                             Divider()
                             Button {
                                 pendingResetAction = .wear
@@ -96,6 +102,13 @@ struct GearDetailView: View {
                             editingItem: item,
                             onComplete: { showEditSheet = false }
                         )
+                    }
+                }
+            }
+            .sheet(isPresented: $showAutoImagePicker) {
+                if let item {
+                    AutoImagePickerSheet(item: item) { image, urlString in
+                        applyAutoFetchedImage(image, remoteURL: urlString, to: item)
                     }
                 }
             }
@@ -156,8 +169,33 @@ struct GearDetailView: View {
     }
 
     private func heroHeader(_ item: GearItem) -> some View {
-        HStack(spacing: 14) {
-            GearThumbnailView(item: item, size: 96, cornerRadius: 16)
+        let hasPhoto = (item.imageFileName != nil)
+            || (item.bundledImageName != nil)
+            || (item.primaryColor.bundledImageName != nil)
+            || (item.remoteImageURL != nil)
+        return HStack(spacing: 14) {
+            Button {
+                showAutoImagePicker = true
+            } label: {
+                ZStack(alignment: .bottom) {
+                    GearThumbnailView(item: item, size: 96, cornerRadius: 16)
+                    if !hasPhoto {
+                        HStack(spacing: 3) {
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 9, weight: .bold))
+                            Text("自动配图")
+                                .font(.system(size: 9.5, weight: .bold))
+                        }
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(RPGTheme.accentGold)
+                        .clipShape(Capsule())
+                        .padding(.bottom, 6)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     RarityBadge(rarity: item.rarity, showEnglish: true)
@@ -188,6 +226,17 @@ struct GearDetailView: View {
         }
         .padding(14)
         .rpgCard(borderColor: item.rarity.color.opacity(0.55), lineWidth: 1.4, glow: item.rarity >= .epic)
+    }
+
+    private func applyAutoFetchedImage(_ image: UIImage, remoteURL: String, to item: GearItem) {
+        var updated = item
+        if let saved = ImageStorage.save(image, preferredName: item.imageFileName) {
+            updated.imageFileName = saved
+            updated.bundledImageName = nil
+        }
+        updated.remoteImageURL = remoteURL
+        viewModel.updateGear(updated)
+        viewModel.showToast("已更新装备图片")
     }
 
     private func actionButtons(_ item: GearItem) -> some View {

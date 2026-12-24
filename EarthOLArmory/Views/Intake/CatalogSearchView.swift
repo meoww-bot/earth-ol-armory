@@ -230,24 +230,38 @@ struct CatalogSearchView: View {
         aiError = nil
         defer { isAISearching = false }
         do {
-            let draft = try await AIGearSearchService.searchGear(query: trimmedQuery, config: aiConfig)
-            await openDraftWithImage(draft)
+            let result = try await AIGearSearchService.searchGearWithGroundings(query: trimmedQuery, config: aiConfig)
+            await openDraftWithImage(result.item, groundedURLs: result.groundedURLs)
         } catch {
             aiError = error.localizedDescription
         }
     }
 
-    private func openDraftWithImage(_ base: GearItem) async {
+    private func openDraftWithImage(_ base: GearItem, groundedURLs: [String] = []) async {
         // 如果已有内置离线图，直接秒开表单，无需联网阻塞等待
         if base.bundledImageName != nil || base.primaryColor.bundledImageName != nil {
             draftToConfirm = base
             return
         }
-        var enriched = await AIGearSearchService.enrichImageFromOfficialURL(for: base)
-        if enriched.bundledImageName == nil,
-           let imgURL = enriched.remoteImageURL,
-           let savedFile = await ImageStorage.downloadAndSave(from: imgURL) {
-            enriched.imageFileName = savedFile
+        let res = await AIGearSearchService.enrichItemWithCandidates(for: base, groundedURLs: groundedURLs)
+        var enriched = res.item
+        if enriched.bundledImageName == nil {
+            // 依次尝试下载最匹配的前 3 张候选图（带防盗链缩略图兜底），确保录入表单里直接有图
+            for candidate in res.candidates.prefix(3) {
+                if let savedFile = await ImageStorage.downloadAndSave(
+                    from: candidate.imageURL,
+                    fallbackURL: candidate.thumbnailURL
+                ) {
+                    enriched.imageFileName = savedFile
+                    enriched.remoteImageURL = candidate.imageURL
+                    break
+                }
+            }
+            if enriched.imageFileName == nil, let imgURL = enriched.remoteImageURL {
+                if let savedFile = await ImageStorage.downloadAndSave(from: imgURL) {
+                    enriched.imageFileName = savedFile
+                }
+            }
         }
         draftToConfirm = enriched
     }

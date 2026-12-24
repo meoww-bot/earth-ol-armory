@@ -180,4 +180,55 @@ final class AIGearSearchServiceTests: XCTestCase {
             XCTFail("Unexpected error: \(error)")
         }
     }
+
+    func testBuildProductImageQueryAndMobileBingRanking() {
+        let pants = GearItem(
+            name: "Training 加绒裤",
+            brand: "迪桑特",
+            slot: .bottom,
+            primaryColor: GearColor(name: "曜石黑", hex: "#1C1E22")
+        )
+        let q = AIGearSearchService.buildProductImageQuery(for: pants)
+        XCTAssertTrue(q.contains("迪桑特"))
+        XCTAssertTrue(q.contains("Training 加绒裤"))
+
+        let sampleHTML = ##"""
+        <a m="{&quot;t&quot;:&quot;DESCENTE迪桑特TRAINING系列羽绒服解析&quot;,&quot;murl&quot;:&quot;https://am.zdmimg.com/jacket.jpg&quot;,&quot;turl&quot;:&quot;https://ts1.mm.bing.net/th?id=jacket&quot;}"></a>
+        <a m="{&quot;t&quot;:&quot;DESCENTE 迪桑特 TRAINING系列 男士加绒运动长裤 DTM2600PB&quot;,&quot;murl&quot;:&quot;https://qny.smzdm.com/pants.jpg&quot;,&quot;turl&quot;:&quot;https://ts2.mm.bing.net/th?id=pants&quot;}"></a>
+        <a m="{&quot;t&quot;:&quot;风景素材模板&quot;,&quot;murl&quot;:&quot;https://img.shetu66.com/spam.jpg&quot;,&quot;turl&quot;:&quot;https://ts3.mm.bing.net/th?id=spam&quot;}"></a>
+        """##
+        let candidates = AIGearSearchService.parseMobileBingImageHTML(sampleHTML, item: pants, query: q)
+        XCTAssertEqual(candidates.first?.imageURL, "https://qny.smzdm.com/pants.jpg")
+        XCTAssertEqual(candidates.first?.thumbnailURL, "https://ts2.mm.bing.net/th?id=pants")
+        XCTAssertFalse(candidates.contains { $0.imageURL.contains("shetu66") })
+    }
+
+    func testSearchGearWithGroundingsRetainsRedirectURLs() async throws {
+        MockURLProtocol.handler = { request in
+            let content = ##"{"name":"Training 加绒裤","brand":"迪桑特","fabricDetail":"涤纶抓绒","retailPriceCNY":1190,"warmth":72,"minC":-2,"maxC":12,"summary":"保暖训练长裤"}"##
+            let responseObj: [String: Any] = [
+                "candidates": [
+                    [
+                        "content": ["parts": [["text": content]]],
+                        "groundingMetadata": [
+                            "groundingChunks": [
+                                ["web": ["uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc123", "title": "迪桑特官方"]]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+            let data = try JSONSerialization.data(withJSONObject: responseObj)
+            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, data)
+        }
+        let config = AIGearConfig(
+            baseURL: "https://generativelanguage.googleapis.com/v1beta",
+            model: "gemini-2.5-flash",
+            apiKey: "AIza-test"
+        )
+        let result = try await AIGearSearchService.searchGearWithGroundings(query: "迪桑特 training 加绒裤", config: config, session: session())
+        XCTAssertEqual(result.item.name, "Training 加绒裤")
+        XCTAssertEqual(result.item.slot, .bottom)
+        XCTAssertEqual(result.groundedURLs, ["https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc123"])
+    }
 }

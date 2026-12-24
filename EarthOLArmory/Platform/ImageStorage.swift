@@ -77,16 +77,39 @@ enum ImageStorage {
         try? FileManager.default.removeItem(at: url)
     }
 
-    static func downloadAndSave(from urlString: String) async -> String? {
-        guard let url = URL(string: urlString) else { return nil }
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
-                  let image = UIImage(data: data) else { return nil }
-            return save(image)
-        } catch {
+    /// 下载远程商品图（带移动端浏览器 UA 与防盗链兜底缩略图重试）
+    static func downloadImage(from urlString: String, fallbackURL: String? = nil) async -> UIImage? {
+        let urls = [urlString, fallbackURL]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        for raw in urls {
+            guard let url = URL(string: raw) else { continue }
+            var req = URLRequest(url: url, timeoutInterval: 12)
+            req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
+            req.setValue("image/webp,image/apng,image/*,*/*;q=0.8", forHTTPHeaderField: "Accept")
+            do {
+                let (data, response) = try await URLSession.shared.data(for: req)
+                guard let http = response as? HTTPURLResponse,
+                      (200...299).contains(http.statusCode),
+                      let image = UIImage(data: data),
+                      image.size.width >= 60, image.size.height >= 60 else { continue }
+                return image
+            } catch {
+                continue
+            }
+        }
+        return nil
+    }
+
+    static func downloadAndSave(
+        from urlString: String,
+        fallbackURL: String? = nil,
+        preferredName: String? = nil
+    ) async -> String? {
+        guard let image = await downloadImage(from: urlString, fallbackURL: fallbackURL) else {
             return nil
         }
+        return save(image, preferredName: preferredName)
     }
 
     private static func resizeIfNeeded(_ image: UIImage, maxDimension: CGFloat) -> UIImage {

@@ -61,6 +61,7 @@ struct ManualGearFormView: View {
     @State private var showCamera = false
     @State private var showNoCameraAlert = false
     @State private var showImageURLAlert = false
+    @State private var showAutoImagePicker = false
     @State private var imageURLInput = ""
     @State private var isDownloadingImage = false
     @State private var didLoadInitial = false
@@ -119,6 +120,16 @@ struct ManualGearFormView: View {
             CameraPicker { image in
                 self.pickedImage = image
                 if let autoColor = ColorExtractor.extractDominantColor(from: image) {
+                    self.primaryColor = autoColor
+                }
+            }
+        }
+        .sheet(isPresented: $showAutoImagePicker) {
+            AutoImagePickerSheet(item: currentSearchProbeItem) { image, urlString in
+                self.pickedImage = image
+                self.remoteImageURL = urlString
+                if self.editingItem == nil && self.officialColors.isEmpty,
+                   let autoColor = ColorExtractor.extractDominantColor(from: image) {
                     self.primaryColor = autoColor
                 }
             }
@@ -190,25 +201,32 @@ struct ManualGearFormView: View {
 
                     HStack(spacing: 12) {
                         Button {
+                            showAutoImagePicker = true
+                        } label: {
+                            Label("自动获取图片", systemImage: "sparkles")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(.black)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(RPGTheme.accentGold)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && brand.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                        Button {
                             imageURLInput = remoteImageURL ?? ""
                             showImageURLAlert = true
                         } label: {
-                            Label(isDownloadingImage ? "下载中..." : "图片链接", systemImage: "link")
+                            Label(isDownloadingImage ? "下载中..." : "粘贴链接", systemImage: "link")
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(RPGTheme.accentEmerald)
                         }
+                        .buttonStyle(.plain)
                         .disabled(isDownloadingImage)
-
-                        if let searchURL = imageSearchURL {
-                            Link(destination: searchURL) {
-                                Label("搜官图 ↗", systemImage: "safari")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(RPGTheme.accentViolet)
-                            }
-                        }
                     }
 
-                    Text("上传或粘贴图片后将自动采样主色调")
+                    Text("支持一键自动全网搜图、拍照、相册或链接导入")
                         .font(.system(size: 10))
                         .foregroundStyle(RPGTheme.textMuted)
                 }
@@ -660,34 +678,31 @@ struct ManualGearFormView: View {
         onComplete()
     }
 
-    private var imageSearchURL: URL? {
-        let keyword = [brand, name, primaryColor.name].filter { !$0.isEmpty }.joined(separator: " ")
-        guard !keyword.isEmpty,
-              let encoded = keyword.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
-            return nil
-        }
-        return URL(string: "https://www.bing.com/images/search?q=\(encoded)")
+    private var currentSearchProbeItem: GearItem {
+        GearItem(
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            brand: brand.trimmingCharacters(in: .whitespacesAndNewlines),
+            modelCode: modelCode.trimmingCharacters(in: .whitespacesAndNewlines),
+            slot: slot,
+            primaryColor: primaryColor,
+            sourceURL: sourceURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : sourceURL
+        )
     }
 
     private func downloadImageFromInput() async {
         let trimmed = imageURLInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: trimmed) else { return }
+        guard !trimmed.isEmpty else { return }
         isDownloadingImage = true
         defer { isDownloadingImage = false }
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-            guard let http = response as? HTTPURLResponse,
-                  (200...299).contains(http.statusCode),
-                  let image = UIImage(data: data) else { return }
+        if let image = await ImageStorage.downloadImage(from: trimmed) {
             await MainActor.run {
                 self.pickedImage = image
                 self.remoteImageURL = trimmed
-                if self.officialColors.isEmpty, let autoColor = ColorExtractor.extractDominantColor(from: image) {
+                if self.editingItem == nil && self.officialColors.isEmpty,
+                   let autoColor = ColorExtractor.extractDominantColor(from: image) {
                     self.primaryColor = autoColor
                 }
             }
-        } catch {
-            // 忽略网络错误，用户仍可手动从相册选择
         }
     }
 }

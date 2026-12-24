@@ -35,6 +35,7 @@
 		C9005B45204782F96512C8F8 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A1DE1A87366D06BEEA9317 /* DashboardView.swift */; };
 		18B8B42DB7E347C7BF91BDA8 /* AISettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE65305D53D5F0BE29F64F60 /* AISettingsSheet.swift */; };
 		013DEC4AE6140B55F3249180 /* AddGearSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC8A5D43D0147E3542C14CCD /* AddGearSheet.swift */; };
+		70DE11BACF54E13D078B958E /* AutoImagePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C5B3F9C8565B0F06D378DA6 /* AutoImagePickerSheet.swift */; };
 		D81E39080B273030C5059D64 /* CatalogSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2567E8BF2CD4B50ADBE207C4 /* CatalogSearchView.swift */; };
 		52AECFBDE6EF22E7EA456FEC /* ManualGearFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17BD5B5510F601808A786A1A /* ManualGearFormView.swift */; };
 		7A63C44960D0526A37E7449A /* URLImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF655D3B25AA28D813E9474 /* URLImportView.swift */; };
@@ -83,6 +84,7 @@
 		45A1DE1A87366D06BEEA9317 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DashboardView.swift"; sourceTree = "<group>"; };
 		EE65305D53D5F0BE29F64F60 /* AISettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AISettingsSheet.swift"; sourceTree = "<group>"; };
 		FC8A5D43D0147E3542C14CCD /* AddGearSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddGearSheet.swift"; sourceTree = "<group>"; };
+		0C5B3F9C8565B0F06D378DA6 /* AutoImagePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AutoImagePickerSheet.swift"; sourceTree = "<group>"; };
 		2567E8BF2CD4B50ADBE207C4 /* CatalogSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CatalogSearchView.swift"; sourceTree = "<group>"; };
 		17BD5B5510F601808A786A1A /* ManualGearFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ManualGearFormView.swift"; sourceTree = "<group>"; };
 		AAF655D3B25AA28D813E9474 /* URLImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "URLImportView.swift"; sourceTree = "<group>"; };
@@ -233,6 +235,7 @@
 			children = (
 				EE65305D53D5F0BE29F64F60 /* AISettingsSheet.swift */,
 				FC8A5D43D0147E3542C14CCD /* AddGearSheet.swift */,
+				0C5B3F9C8565B0F06D378DA6 /* AutoImagePickerSheet.swift */,
 				2567E8BF2CD4B50ADBE207C4 /* CatalogSearchView.swift */,
 				17BD5B5510F601808A786A1A /* ManualGearFormView.swift */,
 				AAF655D3B25AA28D813E9474 /* URLImportView.swift */,
@@ -375,6 +378,7 @@
 				C9005B45204782F96512C8F8 /* DashboardView.swift in Sources */,
 				18B8B42DB7E347C7BF91BDA8 /* AISettingsSheet.swift in Sources */,
 				013DEC4AE6140B55F3249180 /* AddGearSheet.swift in Sources */,
+				70DE11BACF54E13D078B958E /* AutoImagePickerSheet.swift in Sources */,
 				D81E39080B273030C5059D64 /* CatalogSearchView.swift in Sources */,
 				52AECFBDE6EF22E7EA456FEC /* ManualGearFormView.swift in Sources */,
 				7A63C44960D0526A37E7449A /* URLImportView.swift in Sources */,
