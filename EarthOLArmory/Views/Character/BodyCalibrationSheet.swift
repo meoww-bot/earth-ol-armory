@@ -1,7 +1,7 @@
 import SwiftUI
 import ArmoryCore
 
-/// 角色体型实时校准面板（实时驱动 SceneKit 3D 人偶的身高、体重、性别与肩胯体型）
+/// 角色体型实时校准面板（实时驱动高清 3D 拟人角色的性别、身高、体重与身形轮廓）
 struct BodyCalibrationSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var viewModel: AppViewModel
@@ -34,7 +34,7 @@ struct BodyCalibrationSheet: View {
                 RadialGradient(
                     colors: [
                         RPGTheme.accentCyan.opacity(0.16),
-                        Color(hex: "#0F172A").opacity(0.5),
+                        Color(hex: "#0F172A").opacity(0.45),
                         RPGTheme.bgPrimary
                     ],
                     center: UnitPoint(x: 0.5, y: 0.28),
@@ -44,16 +44,15 @@ struct BodyCalibrationSheet: View {
                 .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // 顶部实时 3D 角色预览区
+                    // 顶部实时 3D 拟人角色预览区
                     ZStack(alignment: .top) {
-                        SceneKitCharacterView(
+                        RealisticAvatarStageView(
                             profile: draft,
                             equippedBySlot: viewModel.equippedBySlot,
-                            initialYawDegrees: 22,
-                            allowsHorizontalRotation: true
+                            stageHeight: 312,
+                            allowsDragTilt: true
                         )
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 300)
+                        .padding(.top, 14)
 
                         HStack(spacing: 8) {
                             Label(draft.compactSpecText, systemImage: "figure.stand")
@@ -66,24 +65,11 @@ struct BodyCalibrationSheet: View {
                                 .foregroundStyle(RPGTheme.accentCyan)
                         }
                         .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 5)
                         .background(Color(hex: "#0F1522").opacity(0.86))
                         .overlay(Capsule().strokeBorder(RPGTheme.accentCyan.opacity(0.4), lineWidth: 1))
                         .clipShape(Capsule())
-                        .padding(.top, 8)
-
-                        VStack {
-                            Spacer()
-                            HStack(spacing: 4) {
-                                Image(systemName: "arrow.left.and.right")
-                                    .font(.system(size: 10))
-                                Text("左右拖动可 360° 观察身形比例")
-                                    .font(.system(size: 10, weight: .medium))
-                            }
-                            .foregroundStyle(RPGTheme.textMuted)
-                            .padding(.bottom, 6)
-                        }
-                        .allowsHitTesting(false)
+                        .padding(.top, 6)
                     }
 
                     // 底部毛玻璃校准参数面板
@@ -103,16 +89,16 @@ struct BodyCalibrationSheet: View {
                                             }
                                         } label: {
                                             Text(gender.displayName)
-                                                .font(.system(size: 14, weight: .bold))
-                                                .foregroundStyle(selected ? .black : RPGTheme.textPrimary)
+                                                .font(.system(size: 13, weight: .bold))
+                                                .foregroundStyle(selected ? RPGTheme.accentCyan : RPGTheme.textSecondary)
                                                 .frame(maxWidth: .infinity)
-                                                .padding(.vertical, 10)
-                                                .background(selected ? RPGTheme.accentCyan : RPGTheme.bgElevated)
+                                                .padding(.vertical, 9)
+                                                .background(selected ? RPGTheme.accentCyan.opacity(0.14) : RPGTheme.bgElevated)
                                                 .overlay(
-                                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                                        .strokeBorder(selected ? RPGTheme.accentCyan : RPGTheme.borderSubtle, lineWidth: 1)
+                                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                        .strokeBorder(selected ? RPGTheme.accentCyan.opacity(0.85) : RPGTheme.borderSubtle, lineWidth: 1)
                                                 )
-                                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                         }
                                         .buttonStyle(.plain)
                                     }
@@ -120,15 +106,15 @@ struct BodyCalibrationSheet: View {
                             }
 
                             // 身高滑块
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: 5) {
                                 HStack {
                                     Text("身高")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(RPGTheme.textSecondary)
                                     Spacer()
                                     Text("\(draft.heightCm) cm")
-                                        .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
-                                        .foregroundStyle(RPGTheme.accentGold)
+                                        .font(.system(size: 15, weight: .heavy, design: .rounded).monospacedDigit())
+                                        .foregroundStyle(RPGTheme.accentCyan)
                                 }
                                 Slider(value: heightBinding, in: 145...205, step: 1)
                                     .tint(RPGTheme.accentCyan)
@@ -144,14 +130,14 @@ struct BodyCalibrationSheet: View {
                             }
 
                             // 体重滑块
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: 5) {
                                 HStack {
                                     Text("体重")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(RPGTheme.textSecondary)
                                     Spacer()
                                     Text("\(draft.weightKg) kg")
-                                        .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
+                                        .font(.system(size: 15, weight: .heavy, design: .rounded).monospacedDigit())
                                         .foregroundStyle(RPGTheme.accentGold)
                                 }
                                 Slider(value: weightBinding, in: 40...130, step: 1)
@@ -167,7 +153,7 @@ struct BodyCalibrationSheet: View {
                                 .foregroundStyle(RPGTheme.textMuted)
                             }
 
-                            // 体型偏好
+                            // 体型轮廓
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("身形轮廓")
                                     .font(.system(size: 12, weight: .semibold))
@@ -181,42 +167,41 @@ struct BodyCalibrationSheet: View {
                                             }
                                         } label: {
                                             Text(build.displayName)
-                                                .font(.system(size: 13, weight: .bold))
-                                                .foregroundStyle(selected ? .black : RPGTheme.textPrimary)
+                                                .font(.system(size: 12, weight: .bold))
+                                                .foregroundStyle(selected ? RPGTheme.accentGold : RPGTheme.textSecondary)
                                                 .frame(maxWidth: .infinity)
-                                                .padding(.vertical, 10)
-                                                .background(selected ? RPGTheme.accentGold : RPGTheme.bgElevated)
+                                                .padding(.vertical, 9)
+                                                .background(selected ? RPGTheme.accentGold.opacity(0.14) : RPGTheme.bgElevated)
                                                 .overlay(
-                                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                                        .strokeBorder(selected ? RPGTheme.accentGold : RPGTheme.borderSubtle, lineWidth: 1)
+                                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                        .strokeBorder(selected ? RPGTheme.accentGold.opacity(0.85) : RPGTheme.borderSubtle, lineWidth: 1)
                                                 )
-                                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                         }
                                         .buttonStyle(.plain)
                                     }
                                 }
                             }
 
+                            // 纤细幽灵描边应用按钮（与方案 B 统一）
                             Button {
                                 viewModel.updateCharacterProfile(draft)
                                 dismiss()
                             } label: {
                                 Label("应用角色体型", systemImage: "checkmark.circle.fill")
-                                    .font(.system(size: 15, weight: .black))
-                                    .foregroundStyle(.black)
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(RPGTheme.accentGold)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 14)
-                                    .background(
-                                        LinearGradient(
-                                            colors: [Color(hex: "#FBBF24"), RPGTheme.accentGold],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
+                                    .padding(.vertical, 12)
+                                    .background(RPGTheme.accentGold.opacity(0.16))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                            .strokeBorder(RPGTheme.accentGold.opacity(0.85), lineWidth: 1.2)
                                     )
-                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    .shadow(color: RPGTheme.accentGold.opacity(0.35), radius: 10, y: 4)
+                                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                                    .shadow(color: RPGTheme.accentGold.opacity(0.24), radius: 8, y: 2)
                             }
-                            .padding(.top, 4)
+                            .padding(.top, 2)
                         }
                         .padding(18)
                     }
@@ -225,7 +210,7 @@ struct BodyCalibrationSheet: View {
                             .fill(RPGTheme.bgCard.opacity(0.96))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                    .strokeBorder(RPGTheme.borderSubtle, lineWidth: 1)
+                                    .strokeBorder(RPGTheme.accentCyan.opacity(0.22), lineWidth: 1)
                             )
                             .ignoresSafeArea(edges: .bottom)
                     )

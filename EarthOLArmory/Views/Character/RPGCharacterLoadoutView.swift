@@ -1,7 +1,7 @@
 import SwiftUI
 import ArmoryCore
 
-/// 首页：3D RPG 角色装备主界面（左右 8 槽纸娃娃 + 中央 3D 实时/AI 试穿舞台 + 底部六维属性条面板）
+/// 首页：3D 拟人 RPG 角色装备主界面（方案 B：真实 3D 拟人分层换装 + 纯透明底 3D 装备槽 + 全息六维雷达与 2px 极细数据流 + 超薄幽灵描边操作栏）
 struct RPGCharacterLoadoutView: View {
     @ObservedObject var viewModel: AppViewModel
     var onOpenAddGear: () -> Void
@@ -30,34 +30,34 @@ struct RPGCharacterLoadoutView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(spacing: 12) {
+            VStack(spacing: 10) {
                 topHUDBar
                 weatherBuffAndSceneStrip
                 rpgPaperDollStage
                 if viewModel.items.isEmpty {
                     emptyArmoryCallout
                 } else {
-                    attributePanelCard
-                    rpgActionBar
+                    holoRadarTelemetryPanel
+                    ghostCyberActionBar
                     maintenanceAlertPill
                 }
             }
             .padding(.horizontal, 12)
-            .padding(.top, 6)
-            .padding(.bottom, 18)
+            .padding(.top, 4)
+            .padding(.bottom, 16)
         }
         .background(
             ZStack {
                 RPGTheme.bgPrimary.ignoresSafeArea()
                 RadialGradient(
                     colors: [
-                        RPGTheme.accentCyan.opacity(0.11),
-                        Color(hex: "#0F172A").opacity(0.45),
+                        Color(hex: "#22D3EE").opacity(0.11),
+                        Color(hex: "#0F172A").opacity(0.42),
                         RPGTheme.bgPrimary
                     ],
-                    center: UnitPoint(x: 0.5, y: 0.30),
-                    startRadius: 20,
-                    endRadius: 340
+                    center: UnitPoint(x: 0.5, y: 0.32),
+                    startRadius: 16,
+                    endRadius: 330
                 )
                 .ignoresSafeArea()
             }
@@ -68,7 +68,7 @@ struct RPGCharacterLoadoutView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(action: onOpenAddGear) {
                     Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 20))
+                        .font(.system(size: 19))
                         .foregroundStyle(RPGTheme.accentGold)
                 }
             }
@@ -110,39 +110,38 @@ struct RPGCharacterLoadoutView: View {
         }
     }
 
-    // MARK: - 1. 顶部 RPG 角色与天气 HUD
+    // MARK: - 1. 顶部纤细 HUD 胶囊栏
 
     private var topHUDBar: some View {
         HStack(spacing: 8) {
-            // 左侧：等级 + 身高体重校准入口 + 战力
             Button {
                 showBodyCalibration = true
             } label: {
                 HStack(spacing: 8) {
                     Text("LV.\(characterLevel)")
-                        .font(.system(size: 11, weight: .black, design: .rounded).monospacedDigit())
+                        .font(.system(size: 10, weight: .black, design: .rounded).monospacedDigit())
                         .foregroundStyle(.black)
                         .padding(.horizontal, 7)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 3.5)
                         .background(RPGTheme.accentGold)
                         .clipShape(Capsule())
 
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1.5) {
                         HStack(spacing: 4) {
                             Text(viewModel.characterProfile.compactSpecText)
-                                .font(.system(size: 12, weight: .bold).monospacedDigit())
+                                .font(.system(size: 11.5, weight: .bold).monospacedDigit())
                                 .foregroundStyle(RPGTheme.textPrimary)
                             Image(systemName: "slider.horizontal.3")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(RPGTheme.accentCyan)
                         }
-                        HStack(spacing: 6) {
-                            Text("⚡ 战力 \(equippedPowerScore)")
-                                .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                        HStack(spacing: 5) {
+                            Text("战力 \(equippedPowerScore)")
+                                .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
                                 .foregroundStyle(RPGTheme.accentGold)
                             if let rec = recommendation {
-                                Text("· 舒适 \(rec.breakdown.comfortRangeText)")
-                                    .font(.system(size: 10).monospacedDigit())
+                                Text("· \(rec.breakdown.comfortRangeText)")
+                                    .font(.system(size: 9.5).monospacedDigit())
                                     .foregroundStyle(RPGTheme.textSecondary)
                                     .lineLimit(1)
                             }
@@ -150,53 +149,48 @@ struct RPGCharacterLoadoutView: View {
                     }
                 }
                 .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(RPGTheme.bgCard.opacity(0.92))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(RPGTheme.accentGold.opacity(0.32), lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.vertical, 6)
+                .background(Color(hex: "#111723").opacity(0.88))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.11), lineWidth: 1))
+                .clipShape(Capsule())
             }
             .buttonStyle(.plain)
 
             Spacer(minLength: 4)
 
-            // 右侧：实时天气紧凑胶囊（点击切换城市/GPS）
             Button {
                 showCityPicker = true
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: 5) {
                     Image(systemName: weather.condition.sfSymbol)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(weather.isRainy ? RPGTheme.accentCyan : RPGTheme.accentGold)
-                    VStack(alignment: .trailing, spacing: 1) {
+                    VStack(alignment: .trailing, spacing: 0.5) {
                         Text(ArmoryFormat.temp(weather.temperatureC))
-                            .font(.system(size: 13, weight: .heavy, design: .rounded).monospacedDigit())
+                            .font(.system(size: 12, weight: .heavy, design: .rounded).monospacedDigit())
                             .foregroundStyle(RPGTheme.textPrimary)
                         Text("\(weather.cityName)·\(weather.condition.displayName)")
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.system(size: 9.5, weight: .medium))
                             .foregroundStyle(RPGTheme.textSecondary)
                             .lineLimit(1)
                     }
                 }
                 .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(RPGTheme.bgCard.opacity(0.92))
+                .padding(.vertical, 6)
+                .background(Color(hex: "#111723").opacity(0.88))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(
-                            (weather.isRainy ? RPGTheme.accentCyan : RPGTheme.borderSubtle).opacity(0.55),
-                            lineWidth: 1
-                        )
+                    Capsule().strokeBorder(
+                        (weather.isRainy ? RPGTheme.accentCyan : Color.white).opacity(weather.isRainy ? 0.38 : 0.12),
+                        lineWidth: 1
+                    )
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .clipShape(Capsule())
             }
             .buttonStyle(.plain)
         }
     }
 
-    // MARK: - 2. 天气 Buff / Debuff 与场景快捷切换栏
+    // MARK: - 2. 场景与环境 Buff 轻量条
 
     private var weatherBuffAndSceneStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -216,131 +210,125 @@ struct RPGCharacterLoadoutView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "flag.fill")
-                            .font(.system(size: 9))
+                    HStack(spacing: 3) {
                         Text(viewModel.selectedScene.displayName)
                             .font(.system(size: 10, weight: .bold))
                         Image(systemName: "chevron.down")
                             .font(.system(size: 8, weight: .bold))
                     }
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(RPGTheme.accentCyan)
+                    .foregroundStyle(RPGTheme.accentCyan)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(RPGTheme.accentCyan.opacity(0.12))
+                    .overlay(Capsule().strokeBorder(RPGTheme.accentCyan.opacity(0.45), lineWidth: 0.8))
                     .clipShape(Capsule())
                 }
 
                 ForEach(weather.environmentTags, id: \.self) { tag in
                     Text(tag)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(RPGTheme.accentGold)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(RPGTheme.accentGold.opacity(0.12))
-                        .overlay(Capsule().strokeBorder(RPGTheme.accentGold.opacity(0.30), lineWidth: 1))
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(RPGTheme.accentGold.opacity(0.92))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(RPGTheme.accentGold.opacity(0.08))
+                        .overlay(Capsule().strokeBorder(RPGTheme.accentGold.opacity(0.24), lineWidth: 0.8))
                         .clipShape(Capsule())
                 }
             }
         }
     }
 
-    // MARK: - 3. 核心 3D 纸娃娃 + 左右 8 装备槽舞台
+    // MARK: - 3. 核心 3D 拟人角色 + 左右 8 纯透明装备槽舞台
 
     private var rpgPaperDollStage: some View {
-        HStack(alignment: .center, spacing: 6) {
-            // 左侧 4 槽：头部 / 外壳 / 中层 / 贴身
+        HStack(alignment: .center, spacing: 4) {
             VStack(spacing: 8) {
                 ForEach(leftSlots) { slot in
                     slotCard(for: slot)
                 }
             }
-            .frame(width: 74)
+            .frame(width: 72)
 
-            // 中央 3D 角色 / AI 试穿立绘舞台
             centerCharacterStage
                 .frame(maxWidth: .infinity)
 
-            // 右侧 4 槽：下装 / 鞋履 / 包袋 / 配件
             VStack(spacing: 8) {
                 ForEach(rightSlots) { slot in
                     slotCard(for: slot)
                 }
             }
-            .frame(width: 74)
+            .frame(width: 72)
         }
     }
 
     private var centerCharacterStage: some View {
-        VStack(spacing: 6) {
-            // 配色风格与评分顶标
-            HStack(spacing: 6) {
+        VStack(spacing: 4) {
+            // 极简风格配色胶囊
+            HStack(spacing: 5) {
                 if let rec = recommendation, !equippedMap.isEmpty {
                     Text(rec.harmony.paletteLabel)
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 10.5, weight: .bold))
                         .foregroundStyle(RPGTheme.accentGold)
                         .lineLimit(1)
-                    Text("|")
+                    Text("·")
                         .font(.system(size: 10))
                         .foregroundStyle(RPGTheme.textMuted)
                     Text("\(Int(rec.breakdown.totalScore.rounded()))分")
-                        .font(.system(size: 11, weight: .black).monospacedDigit())
+                        .font(.system(size: 10.5, weight: .heavy).monospacedDigit())
                         .foregroundStyle(RPGTheme.accentEmerald)
                 } else {
                     Text("等待装配")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(RPGTheme.textSecondary)
                 }
             }
-            .padding(.horizontal, 11)
-            .padding(.vertical, 5)
-            .background(Color(hex: "#0F1522").opacity(0.88))
-            .overlay(Capsule().strokeBorder(RPGTheme.accentGold.opacity(0.45), lineWidth: 1))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 3.5)
+            .background(Color(hex: "#0E1420").opacity(0.86))
+            .overlay(Capsule().strokeBorder(RPGTheme.accentGold.opacity(0.38), lineWidth: 0.8))
             .clipShape(Capsule())
 
-            // 主舞台（3D SceneKit 或 AI 定妆照）
+            // 中央主舞台：高清 3D 拟人分层换装 或 AI 定妆照
             ZStack {
                 if viewModel.useAITryOnDisplay, let aiImg = viewModel.aiTryOnImage {
                     Image(uiImage: aiImg)
                         .resizable()
                         .scaledToFill()
                         .frame(maxWidth: .infinity)
-                        .frame(height: 288)
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .frame(height: 308)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .strokeBorder(RPGTheme.accentGold.opacity(0.42), lineWidth: 1.2)
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .strokeBorder(RPGTheme.accentCyan.opacity(0.45), lineWidth: 1)
                         )
                         .transition(.opacity)
                 } else {
-                    SceneKitCharacterView(
+                    RealisticAvatarStageView(
                         profile: viewModel.characterProfile,
                         equippedBySlot: equippedMap,
-                        initialYawDegrees: 14,
-                        allowsHorizontalRotation: true
+                        stageHeight: 308,
+                        allowsDragTilt: true
                     )
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 288)
                 }
 
                 if viewModel.isGeneratingTryOn {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(Color.black.opacity(0.68))
                         VStack(spacing: 8) {
                             ProgressView()
-                                .scaleEffect(1.1)
-                                .tint(RPGTheme.accentGold)
-                            Text("AI 正在试穿当前装备…")
-                                .font(.system(size: 11, weight: .bold))
+                                .scaleEffect(1.05)
+                                .tint(RPGTheme.accentCyan)
+                            Text("AI 正在生成定妆照…")
+                                .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(RPGTheme.textPrimary)
                         }
                     }
-                    .frame(height: 288)
+                    .frame(height: 308)
                 }
             }
 
-            // 舞台底部双模切换 + 总重/CLO
+            // 舞台底部极细双模切换 + 负重/保暖值
             HStack(spacing: 6) {
                 Button {
                     if viewModel.useAITryOnDisplay {
@@ -355,20 +343,20 @@ struct RPGCharacterLoadoutView: View {
                         Task { await viewModel.generateAITryOn() }
                     }
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: viewModel.useAITryOnDisplay ? "cube.transparent" : "sparkles")
-                            .font(.system(size: 10, weight: .bold))
-                        Text(viewModel.useAITryOnDisplay ? "切回 3D" : (viewModel.aiTryOnImage != nil ? "AI 定妆" : "AI 试穿"))
-                            .font(.system(size: 10, weight: .bold))
+                    HStack(spacing: 3.5) {
+                        Image(systemName: viewModel.useAITryOnDisplay ? "person.fill" : "sparkles")
+                            .font(.system(size: 9.5, weight: .bold))
+                        Text(viewModel.useAITryOnDisplay ? "实时 3D" : (viewModel.aiTryOnImage != nil ? "AI 定妆" : "AI 试穿"))
+                            .font(.system(size: 9.5, weight: .bold))
                     }
                     .foregroundStyle(viewModel.useAITryOnDisplay ? RPGTheme.accentCyan : RPGTheme.accentGold)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(Color(hex: "#121A2B").opacity(0.92))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3.5)
+                    .background(Color(hex: "#101725").opacity(0.90))
                     .overlay(
                         Capsule().strokeBorder(
-                            (viewModel.useAITryOnDisplay ? RPGTheme.accentCyan : RPGTheme.accentGold).opacity(0.45),
-                            lineWidth: 1
+                            (viewModel.useAITryOnDisplay ? RPGTheme.accentCyan : RPGTheme.accentGold).opacity(0.42),
+                            lineWidth: 0.8
                         )
                     )
                     .clipShape(Capsule())
@@ -384,11 +372,11 @@ struct RPGCharacterLoadoutView: View {
                         Text(String(format: "%.1f CLO", rec.breakdown.totalCLO))
                             .foregroundStyle(RPGTheme.accentCyan)
                     }
-                    .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(Color(hex: "#0F1522").opacity(0.85))
-                    .overlay(Capsule().strokeBorder(RPGTheme.borderSubtle, lineWidth: 1))
+                    .font(.system(size: 9.5, weight: .medium).monospacedDigit())
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3.5)
+                    .background(Color(hex: "#0E1420").opacity(0.84))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.8))
                     .clipShape(Capsule())
                 }
             }
@@ -403,14 +391,14 @@ struct RPGCharacterLoadoutView: View {
                         showAISettings = true
                     }
                     .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(RPGTheme.accentGold)
+                    .foregroundStyle(RPGTheme.accentCyan)
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 6)
             }
         }
     }
 
-    // MARK: - 单个装备槽位卡片
+    // MARK: - 纯透明底 3D 单品装备槽卡片（无人物、无底图方块）
 
     private func slotCard(for slot: GearSlot) -> some View {
         let equipped = equippedMap[slot]
@@ -420,82 +408,69 @@ struct RPGCharacterLoadoutView: View {
             activeSlotSheet = slot
         } label: {
             if let item = equipped {
-                VStack(spacing: 4) {
-                    ZStack(alignment: .topTrailing) {
-                        GearThumbnailView(item: item, size: 46, cornerRadius: 10)
+                ZStack {
+                    // 浮空透明 3D 单品图标
+                    TransparentSlotIconView(item: item, size: 54)
+                        .offset(y: -3)
 
-                        // 稀有度角标圆点
-                        Circle()
-                            .fill(item.rarity.color)
-                            .frame(width: 7, height: 7)
-                            .shadow(color: item.rarity.color.opacity(0.9), radius: 3)
-                            .padding(3)
-
-                        if isLocked {
-                            Image(systemName: "lock.fill")
-                                .font(.system(size: 8, weight: .bold))
-                                .foregroundStyle(.black)
-                                .padding(3)
-                                .background(RPGTheme.accentGold)
-                                .clipShape(Circle())
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                                .offset(x: -2, y: -2)
+                    // 右上角稀有度光点
+                    VStack {
+                        HStack {
+                            if isLocked {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 7.5, weight: .bold))
+                                    .foregroundStyle(.black)
+                                    .padding(2.5)
+                                    .background(RPGTheme.accentGold)
+                                    .clipShape(Circle())
+                            }
+                            Spacer()
+                            Circle()
+                                .fill(item.rarity.color)
+                                .frame(width: 5.5, height: 5.5)
+                                .shadow(color: item.rarity.color.opacity(0.95), radius: 3)
                         }
-                    }
-
-                    Text(slot.shortName)
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(RPGTheme.textSecondary)
-                        .lineLimit(1)
-
-                    // 迷你耐久血条
-                    GeometryReader { geo in
-                        let ratio = max(0, min(1, item.durabilityPercentage / 100.0))
-                        ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(Color.white.opacity(0.10))
-                            Capsule()
-                                .fill(durabilityColor(for: item.durabilityPercentage))
-                                .frame(width: geo.size.width * CGFloat(ratio))
+                        Spacer()
+                        // 底部超细 2px 耐久发光线
+                        GeometryReader { geo in
+                            let ratio = CGFloat(max(0, min(1, item.durabilityPercentage / 100.0)))
+                            ZStack(alignment: .leading) {
+                                Capsule()
+                                    .fill(Color.white.opacity(0.11))
+                                Capsule()
+                                    .fill(durabilityColor(for: item.durabilityPercentage))
+                                    .frame(width: max(3, geo.size.width * ratio))
+                            }
                         }
+                        .frame(height: 2.2)
+                        .padding(.horizontal, 4)
                     }
-                    .frame(height: 3.5)
-                    .padding(.horizontal, 4)
+                    .padding(6)
                 }
-                .padding(.vertical, 6)
-                .padding(.horizontal, 4)
-                .frame(width: 74, height: 82)
-                .background(RPGTheme.bgCard.opacity(0.94))
+                .frame(width: 72, height: 78)
+                .background(Color(hex: "#111724").opacity(0.88))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(item.rarity.color.opacity(0.62), lineWidth: 1.3)
+                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                        .strokeBorder(item.rarity.color.opacity(0.68), lineWidth: 1.1)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                 .shadow(color: item.rarity.color.opacity(0.22), radius: 6, y: 2)
             } else {
-                VStack(spacing: 5) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.white.opacity(0.03))
-                            .frame(width: 40, height: 40)
-                        Image(systemName: slot.sfSymbol)
-                            .font(.system(size: 16))
-                            .foregroundStyle(RPGTheme.textMuted.opacity(0.75))
-                    }
+                VStack(spacing: 4) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 16, weight: .light))
+                        .foregroundStyle(RPGTheme.textMuted.opacity(0.65))
                     Text(slot.shortName)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(RPGTheme.textMuted)
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundStyle(RPGTheme.textMuted.opacity(0.75))
                 }
-                .frame(width: 74, height: 82)
-                .background(RPGTheme.bgCard.opacity(0.50))
+                .frame(width: 72, height: 78)
+                .background(Color(hex: "#101622").opacity(0.55))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(
-                            Color.white.opacity(0.16),
-                            style: StrokeStyle(lineWidth: 1, dash: [4, 3])
-                        )
+                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.11), lineWidth: 1)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
             }
         }
         .buttonStyle(.plain)
@@ -507,119 +482,175 @@ struct RPGCharacterLoadoutView: View {
         return RPGTheme.accentDanger
     }
 
-    // MARK: - 4. 底部六维属性条总览卡片（与 v1 预览版结合）
+    // MARK: - 4. 方案 B 底部：全息六维雷达 + 2px 极细数据流遥测面板
 
-    private var attributePanelCard: some View {
-        let stats = viewModel.outfitAggregateStats
-        let verdict = weatherVerdict(for: stats)
-
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center) {
-                Text("当前套装属性面板")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(RPGTheme.textPrimary)
-                Spacer()
-                Text(verdict.text)
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(verdict.color)
-                    .lineLimit(1)
-            }
-
-            // 3x2 六维彩色进度条
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: 12),
-                    GridItem(.flexible(), spacing: 12),
-                    GridItem(.flexible(), spacing: 12)
-                ],
-                spacing: 10
-            ) {
-                ForEach(statBarEntries(from: stats)) { dim in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(dim.label)
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(RPGTheme.textSecondary)
-                            Spacer()
-                            Text("\(dim.value)")
-                                .font(.system(size: 11, weight: .heavy).monospacedDigit())
-                                .foregroundStyle(RPGTheme.textPrimary)
-                        }
-                        GeometryReader { geo in
-                            let ratio = CGFloat(max(0, min(100, dim.value))) / 100.0
-                            ZStack(alignment: .leading) {
-                                Capsule()
-                                    .fill(Color.white.opacity(0.08))
-                                Capsule()
-                                    .fill(Color(hex: dim.hexColor))
-                                    .frame(width: geo.size.width * ratio)
-                            }
-                        }
-                        .frame(height: 6)
-                    }
-                }
-            }
-        }
-        .padding(14)
-        .rpgCard(borderColor: RPGTheme.borderSubtle)
-    }
-
-    private struct StatBarEntry: Identifiable {
+    private struct TelemetryMetric: Identifiable {
         let id: String
         let label: String
+        let shortLabel: String
         let value: Int
+        let weatherTarget: Int?
         let hexColor: String
     }
 
-    private func statBarEntries(from stats: GearStats) -> [StatBarEntry] {
-        [
-            StatBarEntry(id: "warmth", label: "保暖", value: stats.warmth, hexColor: "#F97316"),
-            StatBarEntry(id: "waterproof", label: "防水", value: stats.waterproof, hexColor: "#38BDF8"),
-            StatBarEntry(id: "windproof", label: "防风", value: stats.windproof, hexColor: "#22D3EE"),
-            StatBarEntry(id: "breathability", label: "透气", value: stats.breathability, hexColor: "#34D399"),
-            StatBarEntry(id: "mobility", label: "机动", value: stats.mobility, hexColor: "#A78BFA"),
-            StatBarEntry(id: "versatility", label: "百搭", value: stats.versatility, hexColor: "#FBBF24")
+    private func weatherTargets() -> (warmth: Int?, waterproof: Int?, windproof: Int?, breathability: Int?) {
+        let t = weather.apparentTempC
+        let warmthReq: Int? = t <= 0 ? 85 : (t <= 8 ? 72 : (t <= 15 ? 60 : nil))
+        let wpReq: Int? = weather.isRainy ? (weather.precipitationProbability >= 70 ? 80 : 70) : nil
+        let windReq: Int? = weather.isWindy ? 70 : (weather.windSpeedKmh >= 15 ? 58 : nil)
+        let breathReq: Int? = t >= 24 ? 72 : nil
+        return (warmthReq, wpReq, windReq, breathReq)
+    }
+
+    private func telemetryMetrics(from stats: GearStats) -> [TelemetryMetric] {
+        let req = weatherTargets()
+        return [
+            TelemetryMetric(id: "warmth", label: "保暖", shortLabel: "暖", value: stats.warmth, weatherTarget: req.warmth, hexColor: "#F97316"),
+            TelemetryMetric(id: "waterproof", label: "防水", shortLabel: "水", value: stats.waterproof, weatherTarget: req.waterproof, hexColor: "#38BDF8"),
+            TelemetryMetric(id: "windproof", label: "防风", shortLabel: "风", value: stats.windproof, weatherTarget: req.windproof, hexColor: "#22D3EE"),
+            TelemetryMetric(id: "breathability", label: "透气", shortLabel: "透", value: stats.breathability, weatherTarget: req.breathability, hexColor: "#34D399"),
+            TelemetryMetric(id: "mobility", label: "机动", shortLabel: "动", value: stats.mobility, weatherTarget: nil, hexColor: "#A78BFA"),
+            TelemetryMetric(id: "versatility", label: "百搭", shortLabel: "搭", value: stats.versatility, weatherTarget: nil, hexColor: "#FBBF24")
         ]
     }
 
-    private func weatherVerdict(for stats: GearStats) -> (text: String, color: Color) {
-        if weather.isRainy && stats.waterproof < 65 {
-            return ("⚠️ 降雨风险高，建议换防水外壳", RPGTheme.accentDanger)
+    private var holoRadarTelemetryPanel: some View {
+        let stats = viewModel.outfitAggregateStats
+        let metrics = telemetryMetrics(from: stats)
+        let matchScore = Int((recommendation?.breakdown.totalScore ?? stats.compositeScore).rounded())
+        let verdict = weatherVerdict(metrics: metrics)
+
+        return HStack(spacing: 12) {
+            // 左半区：青金全息六维雷达（叠实时天气需求多边形）
+            HoloHexRadarView(
+                values: metrics.map { Double($0.value) / 100.0 },
+                targets: metrics.map { Double($0.weatherTarget ?? 55) / 100.0 },
+                shortLabels: metrics.map(\.shortLabel),
+                matchScore: matchScore,
+                isAlert: !verdict.ok
+            )
+            .frame(width: 132, height: 132)
+
+            // 极细垂直分割线
+            Rectangle()
+                .fill(Color.white.opacity(0.08))
+                .frame(width: 0.8, height: 112)
+
+            // 右半区：智能评估状态 + 6 行 2px 极细激光数据流
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(verdict.color)
+                        .frame(width: 5.5, height: 5.5)
+                        .shadow(color: verdict.color.opacity(0.9), radius: 3)
+                    Text(verdict.text)
+                        .font(.system(size: 10.5, weight: .bold))
+                        .foregroundStyle(verdict.color)
+                        .lineLimit(1)
+                }
+
+                VStack(spacing: 6.5) {
+                    ForEach(metrics) { m in
+                        let shortfall = m.weatherTarget.map { m.value < $0 } ?? false
+                        let lineColor = shortfall ? RPGTheme.accentDanger : Color(hex: m.hexColor)
+
+                        HStack(spacing: 6) {
+                            Text(m.label)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(shortfall ? Color(hex: "#FCA5A5") : RPGTheme.textSecondary)
+                                .frame(width: 24, alignment: .leading)
+
+                            GeometryReader { geo in
+                                let w = geo.size.width
+                                let valRatio = CGFloat(max(0, min(100, m.value))) / 100.0
+                                ZStack(alignment: .leading) {
+                                    // 极细 2px 底轨
+                                    Capsule()
+                                        .fill(Color.white.opacity(0.09))
+                                        .frame(height: 2.2)
+
+                                    // 极细 2px 渐变光束
+                                    Capsule()
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [lineColor.opacity(0.42), lineColor],
+                                                startPoint: .leading,
+                                                endPoint: .trailing
+                                            )
+                                        )
+                                        .frame(width: max(3, w * valRatio), height: 2.2)
+                                        .shadow(color: lineColor.opacity(0.65), radius: 3)
+
+                                    // 动态天气及格线极细竖针
+                                    if let req = m.weatherTarget {
+                                        let reqX = w * CGFloat(max(0, min(100, req))) / 100.0
+                                        Rectangle()
+                                            .fill(shortfall ? RPGTheme.accentGold : Color.white.opacity(0.85))
+                                            .frame(width: 1.2, height: 7)
+                                            .offset(x: max(0, min(w - 1.2, reqX)))
+                                    }
+                                }
+                                .frame(maxHeight: .infinity)
+                            }
+                            .frame(height: 10)
+
+                            Text("\(m.value)")
+                                .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                                .foregroundStyle(shortfall ? Color(hex: "#FCA5A5") : RPGTheme.textPrimary)
+                                .frame(width: 22, alignment: .trailing)
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
         }
-        if weather.apparentTempC <= 5 && stats.warmth < 72 {
-            return ("❄️ 偏冷，建议叠加保暖中层或羽绒", RPGTheme.accentCyan)
-        }
-        if weather.apparentTempC >= 24 && stats.breathability < 65 {
-            return ("🔥 偏热，建议换高透气单品", RPGTheme.accentGold)
-        }
-        if weather.isWindy && stats.windproof < 65 {
-            return ("💨 风力较强，建议加强防风层", RPGTheme.accentCyan)
-        }
-        return ("✓ 完美匹配当前气候", RPGTheme.accentEmerald)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
+        .background(Color(hex: "#0A0F18").opacity(0.92))
+        .overlay(
+            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                .strokeBorder(
+                    (verdict.ok ? Color(hex: "#22D3EE") : RPGTheme.accentGold).opacity(0.28),
+                    lineWidth: 1
+                )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
     }
 
-    // MARK: - 5. 底部 3 颗 RPG 快捷动作按钮
+    private func weatherVerdict(metrics: [TelemetryMetric]) -> (text: String, color: Color, ok: Bool) {
+        let missing = metrics.filter { m in
+            guard let req = m.weatherTarget else { return false }
+            return m.value < req
+        }
+        if let first = missing.first {
+            let names = missing.prefix(2).map(\.label).joined(separator: "/")
+            return ("\(names)偏低 · 建议微调", first.id == "waterproof" ? RPGTheme.accentDanger : RPGTheme.accentGold, false)
+        }
+        return ("\(weather.condition.displayName)适配 · 全项达标", RPGTheme.accentEmerald, true)
+    }
 
-    private var rpgActionBar: some View {
+    // MARK: - 5. 方案 B 超薄 34pt 幽灵细描边操作栏
+
+    private var ghostCyberActionBar: some View {
         HStack(spacing: 8) {
             Button {
                 viewModel.rerollLoadout()
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "dice.fill")
-                        .font(.system(size: 12))
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 10.5, weight: .semibold))
                     Text("重抽搭配")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 11.5, weight: .semibold))
                 }
-                .foregroundStyle(RPGTheme.textPrimary)
+                .foregroundStyle(RPGTheme.textPrimary.opacity(0.9))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(RPGTheme.bgElevated)
+                .frame(height: 34)
+                .background(Color(hex: "#0E141F").opacity(0.92))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(Color(hex: "#94A3B8").opacity(0.32), lineWidth: 1)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
 
             Button {
@@ -627,87 +658,202 @@ struct RPGCharacterLoadoutView: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "sparkles")
-                        .font(.system(size: 12))
-                    Text("智能出装")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 10.5, weight: .bold))
+                    Text("AI 智能出装")
+                        .font(.system(size: 11.5, weight: .bold))
                 }
-                .foregroundStyle(RPGTheme.accentCyan)
+                .foregroundStyle(Color(hex: "#67E8F9"))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(RPGTheme.accentCyan.opacity(0.16))
+                .frame(height: 34)
+                .background(Color(hex: "#0A2230").opacity(0.88))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(RPGTheme.accentCyan.opacity(0.55), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(Color(hex: "#22D3EE").opacity(0.75), lineWidth: 1)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .shadow(color: Color(hex: "#22D3EE").opacity(0.18), radius: 5, y: 1)
             }
 
             Button {
                 viewModel.equipCurrentLoadout()
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "checkmark.shield.fill")
-                        .font(.system(size: 12))
+                    Image(systemName: "checkmark.shield")
+                        .font(.system(size: 10.5, weight: .bold))
                     Text("穿戴出战")
-                        .font(.system(size: 12, weight: .black))
+                        .font(.system(size: 11.5, weight: .bold))
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(Color(hex: "#FBBF24"))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(RPGTheme.accentGold)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .shadow(color: RPGTheme.accentGold.opacity(0.32), radius: 8, y: 3)
+                .frame(height: 34)
+                .background(Color(hex: "#2E200A").opacity(0.90))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(RPGTheme.accentGold.opacity(0.86), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .shadow(color: RPGTheme.accentGold.opacity(0.22), radius: 5, y: 1)
             }
         }
     }
 
-    // MARK: - 6. 养护告警条 & 空库引导
+    // MARK: - 6. 养护告警 & 空库提示
 
     @ViewBuilder
     private var maintenanceAlertPill: some View {
         if summary.needsWashCount > 0 || summary.lowDurabilityCount > 0 {
-            HStack(spacing: 8) {
+            HStack(spacing: 7) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 13))
+                    .font(.system(size: 11))
                     .foregroundStyle(RPGTheme.accentGold)
                 Text("养护提醒：\(summary.needsWashCount) 件待清洗 · \(summary.lowDurabilityCount) 件耐久低于 40%")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(RPGTheme.textSecondary)
                 Spacer()
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .background(RPGTheme.accentGold.opacity(0.10))
+            .padding(.horizontal, 11)
+            .padding(.vertical, 7)
+            .background(RPGTheme.accentGold.opacity(0.08))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(RPGTheme.accentGold.opacity(0.30), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(RPGTheme.accentGold.opacity(0.24), lineWidth: 0.8)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
     }
 
     private var emptyArmoryCallout: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             Text("角色装备槽空着呢")
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(RPGTheme.textPrimary)
-            Text("点击上方「+」录入你的外套、裤子或鞋履，\n它们会直接穿到 3D 角色身上，并按天气为你智能配装。")
-                .font(.system(size: 12))
+            Text("点击右上角「+」录入你的外套、裤子或鞋履，\n它们会直接穿到 3D 拟人角色身上，并按实时天气智能配装。")
+                .font(.system(size: 11.5))
                 .foregroundStyle(RPGTheme.textSecondary)
                 .multilineTextAlignment(.center)
             Button(action: onOpenAddGear) {
                 Label("录入第一件装备", systemImage: "plus.circle.fill")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 11)
-                    .background(RPGTheme.accentGold)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(RPGTheme.accentGold)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 9)
+                    .background(RPGTheme.accentGold.opacity(0.15))
+                    .overlay(Capsule().strokeBorder(RPGTheme.accentGold.opacity(0.85), lineWidth: 1))
                     .clipShape(Capsule())
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(18)
-        .rpgCard(borderColor: RPGTheme.accentGold.opacity(0.35))
+        .padding(16)
+        .rpgCard(borderColor: RPGTheme.accentCyan.opacity(0.25))
+    }
+}
+
+/// 方案 B 专属：全息六维战术雷达图（支持实时天气需求边界与当前套装覆盖面双层叠加）
+private struct HoloHexRadarView: View {
+    let values: [Double]
+    let targets: [Double]
+    let shortLabels: [String]
+    let matchScore: Int
+    let isAlert: Bool
+
+    var body: some View {
+        ZStack {
+            Canvas { ctx, size in
+                let center = CGPoint(x: size.width * 0.5, y: size.height * 0.5)
+                let radius = min(size.width, size.height) * 0.36
+                let count = max(3, values.count)
+
+                func vertex(index: Int, scale: Double) -> CGPoint {
+                    let angle = (-90.0 + Double(index) * (360.0 / Double(count))) * .pi / 180.0
+                    let r = radius * CGFloat(max(0.08, min(1.0, scale)))
+                    return CGPoint(
+                        x: center.x + CGFloat(cos(angle)) * r,
+                        y: center.y + CGFloat(sin(angle)) * r
+                    )
+                }
+
+                // 3 层同心六边形细网格
+                for ring in [0.35, 0.68, 1.0] {
+                    var hex = Path()
+                    for i in 0..<count {
+                        let pt = vertex(index: i, scale: ring)
+                        if i == 0 { hex.move(to: pt) } else { hex.addLine(to: pt) }
+                    }
+                    hex.closeSubpath()
+                    ctx.stroke(
+                        hex,
+                        with: .color(Color(hex: "#38BDF8").opacity(ring == 1.0 ? 0.28 : 0.14)),
+                        lineWidth: 0.8
+                    )
+                }
+
+                // 6 条轴线
+                for i in 0..<count {
+                    var spoke = Path()
+                    spoke.move(to: center)
+                    spoke.addLine(to: vertex(index: i, scale: 1.0))
+                    ctx.stroke(spoke, with: .color(Color(hex: "#38BDF8").opacity(0.14)), lineWidth: 0.7)
+                }
+
+                // 实时天气需求多边形（琥珀金细虚线）
+                if targets.count == count {
+                    var reqPath = Path()
+                    for i in 0..<count {
+                        let pt = vertex(index: i, scale: targets[i])
+                        if i == 0 { reqPath.move(to: pt) } else { reqPath.addLine(to: pt) }
+                    }
+                    reqPath.closeSubpath()
+                    ctx.stroke(
+                        reqPath,
+                        with: .color(RPGTheme.accentGold.opacity(0.60)),
+                        style: StrokeStyle(lineWidth: 0.9, dash: [3, 2])
+                    )
+                }
+
+                // 当前套装六维能量覆盖面
+                let mainColor = isAlert ? RPGTheme.accentGold : Color(hex: "#22D3EE")
+                var valPath = Path()
+                for i in 0..<count {
+                    let pt = vertex(index: i, scale: values[i])
+                    if i == 0 { valPath.move(to: pt) } else { valPath.addLine(to: pt) }
+                }
+                valPath.closeSubpath()
+                ctx.fill(valPath, with: .color(mainColor.opacity(0.18)))
+                ctx.stroke(valPath, with: .color(mainColor.opacity(0.92)), lineWidth: 1.4)
+
+                // 顶点发光光点
+                for i in 0..<count {
+                    let pt = vertex(index: i, scale: values[i])
+                    let dot = CGRect(x: pt.x - 2.2, y: pt.y - 2.2, width: 4.4, height: 4.4)
+                    ctx.fill(Path(ellipseIn: dot), with: .color(Color(hex: "#E0F2FE")))
+                }
+            }
+
+            // 外围 6 个维度简字标签
+            GeometryReader { geo in
+                let center = CGPoint(x: geo.size.width * 0.5, y: geo.size.height * 0.5)
+                let labelR = min(geo.size.width, geo.size.height) * 0.46
+                ForEach(0..<shortLabels.count, id: \.self) { idx in
+                    let angle = (-90.0 + Double(idx) * 60.0) * .pi / 180.0
+                    let x = center.x + CGFloat(cos(angle)) * labelR
+                    let y = center.y + CGFloat(sin(angle)) * labelR
+                    Text(shortLabels[idx])
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .foregroundStyle(RPGTheme.textSecondary)
+                        .position(x: x, y: y)
+                }
+            }
+
+            // 中央综合匹配分
+            VStack(spacing: -1) {
+                Text("\(matchScore)")
+                    .font(.system(size: 18, weight: .heavy, design: .monospaced))
+                    .foregroundStyle(.white)
+                Text("MATCH")
+                    .font(.system(size: 7.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(isAlert ? RPGTheme.accentGold : Color(hex: "#22D3EE"))
+            }
+        }
     }
 }
 
@@ -739,7 +885,10 @@ private struct RPGSlotInspectorSheet: View {
                     Section("当前已穿戴") {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 12) {
-                                GearThumbnailView(item: current, size: 56, cornerRadius: 12)
+                                TransparentSlotIconView(item: current, size: 52)
+                                    .frame(width: 58, height: 58)
+                                    .background(RPGTheme.bgElevated)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(current.displayTitle)
                                         .font(.system(size: 14, weight: .bold))
@@ -764,7 +913,7 @@ private struct RPGSlotInspectorSheet: View {
                                         .padding(.vertical, 8)
                                         .background(RPGTheme.bgElevated)
                                         .foregroundStyle(RPGTheme.textPrimary)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                                 }
                                 .buttonStyle(.plain)
 
@@ -775,9 +924,9 @@ private struct RPGSlotInspectorSheet: View {
                                         .font(.system(size: 12, weight: .bold))
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 8)
-                                        .background(isLocked ? RPGTheme.accentGold.opacity(0.22) : RPGTheme.bgElevated)
+                                        .background(isLocked ? RPGTheme.accentGold.opacity(0.18) : RPGTheme.bgElevated)
                                         .foregroundStyle(isLocked ? RPGTheme.accentGold : RPGTheme.textPrimary)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                                 }
                                 .buttonStyle(.plain)
 
@@ -789,9 +938,9 @@ private struct RPGSlotInspectorSheet: View {
                                         .font(.system(size: 12, weight: .bold))
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 8)
-                                        .background(RPGTheme.accentDanger.opacity(0.18))
+                                        .background(RPGTheme.accentDanger.opacity(0.16))
                                         .foregroundStyle(RPGTheme.accentDanger)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -820,7 +969,10 @@ private struct RPGSlotInspectorSheet: View {
                                 dismiss()
                             } label: {
                                 HStack(spacing: 12) {
-                                    GearThumbnailView(item: item, size: 48, cornerRadius: 10)
+                                    TransparentSlotIconView(item: item, size: 44)
+                                        .frame(width: 48, height: 48)
+                                        .background(RPGTheme.bgElevated)
+                                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 6) {
                                             Text(item.displayTitle)

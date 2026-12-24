@@ -15,7 +15,7 @@
 		68B5262A873B3B6ABA594C74 /* ImageStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B134E748CB5D4EC589199EFC /* ImageStorage.swift */; };
 		B0566F461C3F530D48149730 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DE289E37F9450C95046BBC /* KeychainHelper.swift */; };
 		8EC22C0AADB15D8BBEE8828F /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E671B23CF650F60B2D0203 /* LocationManager.swift */; };
-		E0EB38E7BFE46D935A6EBDDD /* SceneKitCharacterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DF18FCEDDFDA0CF8D3FCCD9 /* SceneKitCharacterView.swift */; };
+		191AD7AB9736D380BFBDD5BE /* PBRImageTintEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61BBF1D72512460CDF73A07D /* PBRImageTintEngine.swift */; };
 		239AAFBC62DC51C7A6542427 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */; };
 		DE083ABC5B684DE4632FBB0B /* iCloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */; };
 		CE7368D53C1386927B78C37E /* RPGTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 529ED7A8AB0CA5E10E755659 /* RPGTheme.swift */; };
@@ -24,11 +24,13 @@
 		442B8213EF0ACD9AC28488A1 /* GearDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 462F6EDDB330C78FFC639E6C /* GearDetailView.swift */; };
 		FEAC15B98C08D10D8BFF3847 /* BodyCalibrationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8CE8AB3E7B3DAB63356733B /* BodyCalibrationSheet.swift */; };
 		2449A7BDB400541EB503BF7B /* RPGCharacterLoadoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F2226C7E6CB3928BAB02C9 /* RPGCharacterLoadoutView.swift */; };
+		AA1B53B42D5C0A74E1EC8454 /* RealisticAvatarStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B9BED861FA9B245082D29E /* RealisticAvatarStageView.swift */; };
 		55908AD7DE1199029E8A8910 /* ColorSwatchBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45EE8E4D8ABF2DA034F3D8B6 /* ColorSwatchBadge.swift */; };
 		FE8F429F249EF3CC5519DCDF /* DurabilityBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05CD91C24FECCDA796C6392F /* DurabilityBar.swift */; };
 		DD541A85DB9D93333ABCA1F8 /* GearThumbnailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B34C4E142216C78D2ADCF4 /* GearThumbnailView.swift */; };
 		EDAA2F06B7D85E337D8A1DE4 /* RarityBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4AB53DC9C348753FD9E5139 /* RarityBadge.swift */; };
 		80AF1129593A29A1365D6345 /* StatRadarChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF1B4A492D2A84E8A4C8A0A /* StatRadarChart.swift */; };
+		9F78D6E11EED2801CA4945EF /* TransparentSlotIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40A25D7565D7159F9731F0B /* TransparentSlotIconView.swift */; };
 		E56FCD9CD002E9FCA2D621C2 /* WeatherBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591B5C52B3BAF1CFE36C7C24 /* WeatherBannerView.swift */; };
 		C9005B45204782F96512C8F8 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A1DE1A87366D06BEEA9317 /* DashboardView.swift */; };
 		18B8B42DB7E347C7BF91BDA8 /* AISettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE65305D53D5F0BE29F64F60 /* AISettingsSheet.swift */; };
@@ -46,6 +48,8 @@
 		1A9466211E5AC0998A45D73B /* ProPaywallSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65D7F1BD4489A5EE7B53523 /* ProPaywallSheet.swift */; };
 		DA232C2184B95BC4E9E2CB9A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F38147BC496D252C07EBA173 /* Assets.xcassets */; };
 		6163F8729692C2FC44074FF2 /* CatalogImages in Resources */ = {isa = PBXBuildFile; fileRef = 503D3F0636001CDA7273A40B /* CatalogImages */; };
+		65CB513831A74EE0088E9535 /* RPGAvatar in Resources */ = {isa = PBXBuildFile; fileRef = E7B85E8573416CB8A69CB432 /* RPGAvatar */; };
+		E628A3DB00F917E2F476F8D4 /* RPGGearIcons in Resources */ = {isa = PBXBuildFile; fileRef = E745BE019172556932FF79EF /* RPGGearIcons */; };
 		BB94896605C82862E5DD5389 /* ArmoryCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8E2E15C4C441FC6815EE80AB /* ArmoryCore */; };
 /* End PBXBuildFile section */
 
@@ -59,7 +63,7 @@
 		B134E748CB5D4EC589199EFC /* ImageStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageStorage.swift"; sourceTree = "<group>"; };
 		E0DE289E37F9450C95046BBC /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeychainHelper.swift"; sourceTree = "<group>"; };
 		93E671B23CF650F60B2D0203 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocationManager.swift"; sourceTree = "<group>"; };
-		0DF18FCEDDFDA0CF8D3FCCD9 /* SceneKitCharacterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SceneKitCharacterView.swift"; sourceTree = "<group>"; };
+		61BBF1D72512460CDF73A07D /* PBRImageTintEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PBRImageTintEngine.swift"; sourceTree = "<group>"; };
 		B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscriptionManager.swift"; sourceTree = "<group>"; };
 		41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "iCloudSyncManager.swift"; sourceTree = "<group>"; };
 		529ED7A8AB0CA5E10E755659 /* RPGTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RPGTheme.swift"; sourceTree = "<group>"; };
@@ -68,11 +72,13 @@
 		462F6EDDB330C78FFC639E6C /* GearDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GearDetailView.swift"; sourceTree = "<group>"; };
 		F8CE8AB3E7B3DAB63356733B /* BodyCalibrationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BodyCalibrationSheet.swift"; sourceTree = "<group>"; };
 		34F2226C7E6CB3928BAB02C9 /* RPGCharacterLoadoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RPGCharacterLoadoutView.swift"; sourceTree = "<group>"; };
+		F8B9BED861FA9B245082D29E /* RealisticAvatarStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RealisticAvatarStageView.swift"; sourceTree = "<group>"; };
 		45EE8E4D8ABF2DA034F3D8B6 /* ColorSwatchBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ColorSwatchBadge.swift"; sourceTree = "<group>"; };
 		05CD91C24FECCDA796C6392F /* DurabilityBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DurabilityBar.swift"; sourceTree = "<group>"; };
 		B6B34C4E142216C78D2ADCF4 /* GearThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GearThumbnailView.swift"; sourceTree = "<group>"; };
 		E4AB53DC9C348753FD9E5139 /* RarityBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RarityBadge.swift"; sourceTree = "<group>"; };
 		2FF1B4A492D2A84E8A4C8A0A /* StatRadarChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StatRadarChart.swift"; sourceTree = "<group>"; };
+		E40A25D7565D7159F9731F0B /* TransparentSlotIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransparentSlotIconView.swift"; sourceTree = "<group>"; };
 		591B5C52B3BAF1CFE36C7C24 /* WeatherBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeatherBannerView.swift"; sourceTree = "<group>"; };
 		45A1DE1A87366D06BEEA9317 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DashboardView.swift"; sourceTree = "<group>"; };
 		EE65305D53D5F0BE29F64F60 /* AISettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AISettingsSheet.swift"; sourceTree = "<group>"; };
@@ -90,6 +96,8 @@
 		A65D7F1BD4489A5EE7B53523 /* ProPaywallSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProPaywallSheet.swift"; sourceTree = "<group>"; };
 		F38147BC496D252C07EBA173 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		503D3F0636001CDA7273A40B /* CatalogImages */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CatalogImages; path = Resources/CatalogImages; sourceTree = "<group>"; };
+		E7B85E8573416CB8A69CB432 /* RPGAvatar */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RPGAvatar; path = Resources/RPGAvatar; sourceTree = "<group>"; };
+		E745BE019172556932FF79EF /* RPGGearIcons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RPGGearIcons; path = Resources/RPGGearIcons; sourceTree = "<group>"; };
 		580366B3684A9B0D918AD72C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -130,6 +138,8 @@
 				228576209841A6448771286C /* Views */,
 				F38147BC496D252C07EBA173 /* Assets.xcassets */,
 				503D3F0636001CDA7273A40B /* CatalogImages */,
+				E7B85E8573416CB8A69CB432 /* RPGAvatar */,
+				E745BE019172556932FF79EF /* RPGGearIcons */,
 				580366B3684A9B0D918AD72C /* Info.plist */,
 			);
 			path = "EarthOLArmory";
@@ -145,7 +155,7 @@
 				B134E748CB5D4EC589199EFC /* ImageStorage.swift */,
 				E0DE289E37F9450C95046BBC /* KeychainHelper.swift */,
 				93E671B23CF650F60B2D0203 /* LocationManager.swift */,
-				0DF18FCEDDFDA0CF8D3FCCD9 /* SceneKitCharacterView.swift */,
+				61BBF1D72512460CDF73A07D /* PBRImageTintEngine.swift */,
 				B9B034602AE002E45C3B95F6 /* SubscriptionManager.swift */,
 				41B244172C7D3ECBA7E56FB6 /* iCloudSyncManager.swift */,
 			);
@@ -191,6 +201,7 @@
 			children = (
 				F8CE8AB3E7B3DAB63356733B /* BodyCalibrationSheet.swift */,
 				34F2226C7E6CB3928BAB02C9 /* RPGCharacterLoadoutView.swift */,
+				F8B9BED861FA9B245082D29E /* RealisticAvatarStageView.swift */,
 			);
 			path = "Character";
 			sourceTree = "<group>";
@@ -203,6 +214,7 @@
 				B6B34C4E142216C78D2ADCF4 /* GearThumbnailView.swift */,
 				E4AB53DC9C348753FD9E5139 /* RarityBadge.swift */,
 				2FF1B4A492D2A84E8A4C8A0A /* StatRadarChart.swift */,
+				E40A25D7565D7159F9731F0B /* TransparentSlotIconView.swift */,
 				591B5C52B3BAF1CFE36C7C24 /* WeatherBannerView.swift */,
 			);
 			path = "Components";
@@ -323,6 +335,8 @@
 			files = (
 				DA232C2184B95BC4E9E2CB9A /* Assets.xcassets in Resources */,
 				6163F8729692C2FC44074FF2 /* CatalogImages in Resources */,
+				65CB513831A74EE0088E9535 /* RPGAvatar in Resources */,
+				E628A3DB00F917E2F476F8D4 /* RPGGearIcons in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -341,7 +355,7 @@
 				68B5262A873B3B6ABA594C74 /* ImageStorage.swift in Sources */,
 				B0566F461C3F530D48149730 /* KeychainHelper.swift in Sources */,
 				8EC22C0AADB15D8BBEE8828F /* LocationManager.swift in Sources */,
-				E0EB38E7BFE46D935A6EBDDD /* SceneKitCharacterView.swift in Sources */,
+				191AD7AB9736D380BFBDD5BE /* PBRImageTintEngine.swift in Sources */,
 				239AAFBC62DC51C7A6542427 /* SubscriptionManager.swift in Sources */,
 				DE083ABC5B684DE4632FBB0B /* iCloudSyncManager.swift in Sources */,
 				CE7368D53C1386927B78C37E /* RPGTheme.swift in Sources */,
@@ -350,11 +364,13 @@
 				442B8213EF0ACD9AC28488A1 /* GearDetailView.swift in Sources */,
 				FEAC15B98C08D10D8BFF3847 /* BodyCalibrationSheet.swift in Sources */,
 				2449A7BDB400541EB503BF7B /* RPGCharacterLoadoutView.swift in Sources */,
+				AA1B53B42D5C0A74E1EC8454 /* RealisticAvatarStageView.swift in Sources */,
 				55908AD7DE1199029E8A8910 /* ColorSwatchBadge.swift in Sources */,
 				FE8F429F249EF3CC5519DCDF /* DurabilityBar.swift in Sources */,
 				DD541A85DB9D93333ABCA1F8 /* GearThumbnailView.swift in Sources */,
 				EDAA2F06B7D85E337D8A1DE4 /* RarityBadge.swift in Sources */,
 				80AF1129593A29A1365D6345 /* StatRadarChart.swift in Sources */,
+				9F78D6E11EED2801CA4945EF /* TransparentSlotIconView.swift in Sources */,
 				E56FCD9CD002E9FCA2D621C2 /* WeatherBannerView.swift in Sources */,
 				C9005B45204782F96512C8F8 /* DashboardView.swift in Sources */,
 				18B8B42DB7E347C7BF91BDA8 /* AISettingsSheet.swift in Sources */,
