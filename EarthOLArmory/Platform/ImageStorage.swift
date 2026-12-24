@@ -1,13 +1,31 @@
 import UIKit
 
-/// 本地装备图片存储（压缩为 JPEG 保存在 Application Support/EarthOLArmory/Images）
+/// 本地装备图片存储（用户照片存 Application Support，内置百科图从 App Bundle 零网络毫秒加载并内存缓存）
 enum ImageStorage {
+    private static let bundledCache = NSCache<NSString, UIImage>()
+
     static var imagesDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let dir = base.appendingPathComponent("EarthOLArmory/Images", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
+    }
+
+    /// 从 App 内置资源目录 `CatalogImages/` 零延迟离线加载百科/配色图片
+    static func loadBundled(named name: String?) -> UIImage? {
+        guard let name, !name.isEmpty else { return nil }
+        let key = name as NSString
+        if let cached = bundledCache.object(forKey: key) {
+            return cached
+        }
+        let url = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "CatalogImages")
+            ?? Bundle.main.url(forResource: name, withExtension: "jpg")
+        guard let url, let image = UIImage(contentsOfFile: url.path) else {
+            return nil
+        }
+        bundledCache.setObject(image, forKey: key)
+        return image
     }
 
     static func save(_ image: UIImage, preferredName: String? = nil) -> String? {

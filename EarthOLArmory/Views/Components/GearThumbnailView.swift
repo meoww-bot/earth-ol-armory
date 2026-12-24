@@ -13,6 +13,10 @@ struct GearThumbnailView: View {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFill()
+            } else if let bundled = ImageStorage.loadBundled(named: item.bundledImageName ?? item.primaryColor.bundledImageName) {
+                Image(uiImage: bundled)
+                    .resizable()
+                    .scaledToFill()
             } else if let remote = item.remoteImageURL, let url = URL(string: remote) {
                 AsyncImage(url: url) { phase in
                     switch phase {

@@ -612,11 +612,16 @@ public enum AIGearSearchService {
                 }
             }
         }
-        // 兜底 1：检查本地百科是否已有对应官方图
-        if updated.remoteImageURL == nil {
+        // 兜底 1：检查本地百科是否已有对应官方图与离线内置图
+        if updated.remoteImageURL == nil || updated.bundledImageName == nil {
             let hits = GearCatalogService.search(query: updated.name)
-            if let hit = hits.first, let catalogImg = hit.imageURL ?? hit.defaultColors.first?.imageURL {
-                updated.remoteImageURL = catalogImg
+            if let hit = hits.first {
+                if updated.bundledImageName == nil {
+                    updated.bundledImageName = hit.bundledImageName ?? hit.defaultColors.first?.bundledImageName
+                }
+                if updated.remoteImageURL == nil, let catalogImg = hit.imageURL ?? hit.defaultColors.first?.imageURL {
+                    updated.remoteImageURL = catalogImg
+                }
                 if updated.officialColors == nil || updated.officialColors?.isEmpty == true {
                     updated.officialColors = hit.defaultColors
                 }

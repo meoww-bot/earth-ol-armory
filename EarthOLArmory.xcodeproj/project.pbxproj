@@ -42,6 +42,7 @@
 		4AA69FAC44F50122D5D73E98 /* ArmoryStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4D2D2790BA72EC0A4E1BE8 /* ArmoryStatsView.swift */; };
 		1A9466211E5AC0998A45D73B /* ProPaywallSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65D7F1BD4489A5EE7B53523 /* ProPaywallSheet.swift */; };
 		DA232C2184B95BC4E9E2CB9A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F38147BC496D252C07EBA173 /* Assets.xcassets */; };
+		6163F8729692C2FC44074FF2 /* CatalogImages in Resources */ = {isa = PBXBuildFile; fileRef = 503D3F0636001CDA7273A40B /* CatalogImages */; };
 		BB94896605C82862E5DD5389 /* ArmoryCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8E2E15C4C441FC6815EE80AB /* ArmoryCore */; };
 /* End PBXBuildFile section */
 
@@ -82,6 +83,7 @@
 		BE4D2D2790BA72EC0A4E1BE8 /* ArmoryStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ArmoryStatsView.swift"; sourceTree = "<group>"; };
 		A65D7F1BD4489A5EE7B53523 /* ProPaywallSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProPaywallSheet.swift"; sourceTree = "<group>"; };
 		F38147BC496D252C07EBA173 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		503D3F0636001CDA7273A40B /* CatalogImages */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CatalogImages; path = Resources/CatalogImages; sourceTree = "<group>"; };
 		580366B3684A9B0D918AD72C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -121,6 +123,7 @@
 				7651D4EECFD562435BF80BAF /* Theme */,
 				228576209841A6448771286C /* Views */,
 				F38147BC496D252C07EBA173 /* Assets.xcassets */,
+				503D3F0636001CDA7273A40B /* CatalogImages */,
 				580366B3684A9B0D918AD72C /* Info.plist */,
 			);
 			path = "EarthOLArmory";
@@ -302,6 +305,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DA232C2184B95BC4E9E2CB9A /* Assets.xcassets in Resources */,
+				6163F8729692C2FC44074FF2 /* CatalogImages in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

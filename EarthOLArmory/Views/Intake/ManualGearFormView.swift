@@ -56,6 +56,7 @@ struct ManualGearFormView: View {
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var pickedImage: UIImage?
     @State private var existingImageFileName: String?
+    @State private var bundledImageName: String?
     @State private var remoteImageURL: String?
     @State private var showCamera = false
     @State private var showNoCameraAlert = false
@@ -148,6 +149,8 @@ struct ManualGearFormView: View {
                         Image(uiImage: pickedImage).resizable().scaledToFill()
                     } else if let existing = ImageStorage.load(fileName: existingImageFileName) {
                         Image(uiImage: existing).resizable().scaledToFill()
+                    } else if let bundled = ImageStorage.loadBundled(named: bundledImageName ?? primaryColor.bundledImageName) {
+                        Image(uiImage: bundled).resizable().scaledToFill()
                     } else if let remote = remoteImageURL, let url = URL(string: remote) {
                         AsyncImage(url: url) { phase in
                             switch phase {
@@ -327,10 +330,18 @@ struct ManualGearFormView: View {
     private func colorCircleButton(_ color: GearColor, width: CGFloat) -> some View {
         Button {
             primaryColor = color
-            if let colorwayImg = color.imageURL, !colorwayImg.isEmpty {
-                remoteImageURL = colorwayImg
+            if let bName = color.bundledImageName, !bName.isEmpty {
+                bundledImageName = bName
                 pickedImage = nil
                 existingImageFileName = nil
+            }
+            if let colorwayImg = color.imageURL, !colorwayImg.isEmpty {
+                remoteImageURL = colorwayImg
+                if color.bundledImageName == nil {
+                    bundledImageName = nil
+                    pickedImage = nil
+                    existingImageFileName = nil
+                }
             }
         } label: {
             VStack(spacing: 3) {
@@ -339,14 +350,20 @@ struct ManualGearFormView: View {
                     .frame(width: 28, height: 28)
                     .overlay(
                         Circle().strokeBorder(
-                            primaryColor.hex.caseInsensitiveCompare(color.hex) == .orderedSame ? RPGTheme.accentGold : .white.opacity(0.25),
-                            lineWidth: primaryColor.hex.caseInsensitiveCompare(color.hex) == .orderedSame ? 2.5 : 1
+                            primaryColor.hex.caseInsensitiveCompare(color.hex) == .orderedSame && primaryColor.name == color.name ? RPGTheme.accentGold : .white.opacity(0.25),
+                            lineWidth: primaryColor.hex.caseInsensitiveCompare(color.hex) == .orderedSame && primaryColor.name == color.name ? 2.5 : 1
                         )
                     )
                 Text(color.name)
                     .font(.system(size: 9))
                     .foregroundStyle(RPGTheme.textSecondary)
                     .lineLimit(1)
+                if let tag = color.seasonTag {
+                    Text(tag)
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundStyle(color.isHistoric ? RPGTheme.textMuted : RPGTheme.accentEmerald)
+                        .lineLimit(1)
+                }
             }
             .frame(width: width)
         }
@@ -573,6 +590,7 @@ struct ManualGearFormView: View {
         selectedScenes = Set(item.scenes)
         selectedStyles = Set(item.styles)
         existingImageFileName = item.imageFileName
+        bundledImageName = item.bundledImageName ?? item.primaryColor.bundledImageName
         remoteImageURL = item.remoteImageURL
     }
 
@@ -595,6 +613,7 @@ struct ManualGearFormView: View {
             primaryColor: primaryColor,
             officialColors: officialColors.isEmpty ? nil : officialColors,
             imageFileName: savedFileName,
+            bundledImageName: pickedImage != nil ? nil : bundledImageName,
             remoteImageURL: remoteImageURL,
             stats: GearStats(
                 warmth: Int(warmth),

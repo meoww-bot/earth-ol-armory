@@ -48,7 +48,7 @@ public struct HSVColor: Equatable, Sendable {
     }
 
     public var isAchromatic: Bool {
-        s < 0.14 || v < 0.13 || (v > 0.90 && s < 0.10)
+        s < 0.14 || v < 0.16 || (v > 0.90 && s < 0.10)
     }
 
     public var isEarthTone: Bool {
@@ -57,7 +57,11 @@ public struct HSVColor: Equatable, Sendable {
     }
 
     public var family: ColorFamily {
-        if v < 0.36 && s < 0.22 {
+        // 极低明度（如始祖鸟官方 Black #090E0D，v=0.055）即便 RGB 微差导致饱和度偏高，肉眼仍属于纯黑深中性色
+        if v < 0.16 {
+            return .neutralDark
+        }
+        if v < 0.36 && s < 0.25 {
             return .neutralDark
         }
         if v >= 0.72 && s < 0.14 {
@@ -88,17 +92,32 @@ public struct HSVColor: Equatable, Sendable {
     }
 }
 
-/// 装备色彩定义
+/// 装备色彩定义（支持内置离线配色图与历史色标注）
 public struct GearColor: Codable, Equatable, Hashable, Identifiable, Sendable {
     public var id: String { "\(name)-\(hex.uppercased())" }
     public var name: String
     public var hex: String
     public var imageURL: String?
+    public var bundledImageName: String?
+    /// 如 "历史色" / "常青色" / "新款"，nil 表示现款常规色
+    public var seasonTag: String?
 
-    public init(name: String, hex: String, imageURL: String? = nil) {
+    public init(
+        name: String,
+        hex: String,
+        imageURL: String? = nil,
+        bundledImageName: String? = nil,
+        seasonTag: String? = nil
+    ) {
         self.name = name
         self.hex = Self.normalizedHex(hex)
         self.imageURL = imageURL
+        self.bundledImageName = bundledImageName
+        self.seasonTag = seasonTag
+    }
+
+    public var isHistoric: Bool {
+        seasonTag?.contains("历史") == true
     }
 
     public static func normalizedHex(_ raw: String) -> String {

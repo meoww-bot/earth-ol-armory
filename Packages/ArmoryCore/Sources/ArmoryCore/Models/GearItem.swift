@@ -69,8 +69,9 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
     public var primaryColor: GearColor
     public var secondaryColor: GearColor?
     public var officialColors: [GearColor]?
-    public var imageFileName: String?   // 本地保存的压缩图片文件名
-    public var remoteImageURL: String?  // 官网导入时的图片链接
+    public var imageFileName: String?    // 本地保存的压缩图片文件名
+    public var bundledImageName: String? // App 内置离线百科图片资源名
+    public var remoteImageURL: String?   // 官网导入时的图片链接
 
     // RPG 核心属性与温区
     public var stats: GearStats
@@ -121,6 +122,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         secondaryColor: GearColor? = nil,
         officialColors: [GearColor]? = nil,
         imageFileName: String? = nil,
+        bundledImageName: String? = nil,
         remoteImageURL: String? = nil,
         stats: GearStats = GearStats(),
         tempRange: TempRange = TempRange(minC: 10, maxC: 22),
@@ -163,6 +165,7 @@ public struct GearItem: Codable, Equatable, Identifiable, Sendable {
         self.secondaryColor = secondaryColor
         self.officialColors = officialColors
         self.imageFileName = imageFileName
+        self.bundledImageName = bundledImageName
         self.remoteImageURL = remoteImageURL
         self.stats = stats
         self.tempRange = tempRange

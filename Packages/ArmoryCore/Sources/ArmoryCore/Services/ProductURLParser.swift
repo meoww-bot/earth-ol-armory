@@ -198,7 +198,15 @@ public enum ProductURLParser {
             item.currency = price != nil ? currency : .CNY
             item.sourceURL = url.absoluteString
             if let img = imageURL ?? color.imageURL { item.remoteImageURL = img }
-            if !officialColors.isEmpty { item.officialColors = officialColors }
+            if !officialColors.isEmpty {
+                // 保留官网最新配色在前，同时合并本地百科里官网已下架的历史经典色
+                let liveNames = Set(officialColors.map { $0.name.lowercased() })
+                let historicExtras = hit.defaultColors.filter { c in
+                    let lower = c.name.lowercased()
+                    return !liveNames.contains(where: { lower.contains($0) || $0.contains(lower) })
+                }
+                item.officialColors = officialColors + historicExtras
+            }
             if let w = parsedWeightGrams { item.weightGrams = w }
             if !modelCode.isEmpty { item.modelCode = modelCode }
             if !desc.isEmpty { item.notes = desc }

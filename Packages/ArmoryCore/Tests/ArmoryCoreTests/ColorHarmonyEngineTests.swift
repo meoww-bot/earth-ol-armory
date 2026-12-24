@@ -46,4 +46,10 @@ final class ColorHarmonyEngineTests: XCTestCase {
         let result = ColorHarmonyEngine.evaluate(items: items)
         XCTAssertGreaterThanOrEqual(result.score, 92)
     }
+
+    func testArcteryxNearBlackIsNeutralDarkNotGreen() {
+        let arcBlack = GearColor(name: "Black 曜石黑", hex: "#090E0D")
+        XCTAssertEqual(arcBlack.family, .neutralDark)
+        XCTAssertTrue(arcBlack.isNeutral)
+    }
 }

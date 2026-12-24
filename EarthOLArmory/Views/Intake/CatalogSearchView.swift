@@ -238,8 +238,14 @@ struct CatalogSearchView: View {
     }
 
     private func openDraftWithImage(_ base: GearItem) async {
+        // 如果已有内置离线图，直接秒开表单，无需联网阻塞等待
+        if base.bundledImageName != nil || base.primaryColor.bundledImageName != nil {
+            draftToConfirm = base
+            return
+        }
         var enriched = await AIGearSearchService.enrichImageFromOfficialURL(for: base)
-        if let imgURL = enriched.remoteImageURL,
+        if enriched.bundledImageName == nil,
+           let imgURL = enriched.remoteImageURL,
            let savedFile = await ImageStorage.downloadAndSave(from: imgURL) {
             enriched.imageFileName = savedFile
         }
@@ -249,7 +255,11 @@ struct CatalogSearchView: View {
     private func catalogRow(_ entry: GearCatalogEntry) -> some View {
         HStack(spacing: 12) {
             Group {
-                if let imgStr = entry.imageURL ?? entry.defaultColors.first?.imageURL,
+                if let bundled = ImageStorage.loadBundled(named: entry.bundledImageName ?? entry.defaultColors.first?.bundledImageName) {
+                    Image(uiImage: bundled)
+                        .resizable()
+                        .scaledToFill()
+                } else if let imgStr = entry.imageURL ?? entry.defaultColors.first?.imageURL,
                    let url = URL(string: imgStr) {
                     AsyncImage(url: url) { phase in
                         switch phase {
@@ -284,9 +294,9 @@ struct CatalogSearchView: View {
                     Text(entry.tempRange.displayText)
                         .font(.system(size: 10, weight: .semibold).monospacedDigit())
                         .foregroundStyle(RPGTheme.accentCyan)
-                    Text(ArmoryFormat.weight(entry.weightGrams))
+                    Text("\(entry.defaultColors.count) 色")
                         .font(.system(size: 10).monospacedDigit())
-                        .foregroundStyle(RPGTheme.textMuted)
+                        .foregroundStyle(RPGTheme.textSecondary)
                     Text("参考 \(ArmoryFormat.cny(entry.retailPriceCNY))")
                         .font(.system(size: 10).monospacedDigit())
                         .foregroundStyle(RPGTheme.accentGold)

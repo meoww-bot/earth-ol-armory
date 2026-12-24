@@ -13,11 +13,14 @@ final class GearCatalogAndInferTests: XCTestCase {
         let shells = GearCatalogService.search(query: "", slot: .shell)
         XCTAssertTrue(shells.allSatisfy { $0.slot == .shell })
 
-        // 所有内置百科装备均应有有效图片链接，并包含新加入的 Patagonia R1 Air / R2 TechFace / Gamma MX
+        // 所有内置百科装备均应有离线内置图与有效图片链接，并包含新加入的 Patagonia R1 Air / R2 TechFace / Gamma MX / Solano 暗雾灰
+        XCTAssertTrue(GearCatalogService.allEntries.allSatisfy { !($0.bundledImageName ?? "").isEmpty })
         XCTAssertTrue(GearCatalogService.allEntries.allSatisfy { ($0.imageURL ?? "").hasPrefix("https://") })
         XCTAssertFalse(GearCatalogService.search(query: "R1 Air").isEmpty)
         XCTAssertFalse(GearCatalogService.search(query: "R2 TechFace").isEmpty)
         XCTAssertFalse(GearCatalogService.search(query: "Gamma MX").isEmpty)
+        let solano = GearCatalogService.allEntries.first { $0.id == "arcteryx-solano-down-hoody" }
+        XCTAssertTrue(solano?.defaultColors.contains { $0.name.contains("暗雾灰") } == true)
     }
 
     func testAttributeInferrerGoreTexAndDown() {
