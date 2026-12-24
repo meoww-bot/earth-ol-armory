@@ -106,7 +106,7 @@ struct OnboardingView: View {
                 Text("欢迎来到")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(RPGTheme.textSecondary)
-                Text("地球 Online · 装备库")
+                Text("地球OL装备助手")
                     .font(.system(size: 28, weight: .heavy, design: .rounded))
                     .foregroundStyle(RPGTheme.textPrimary)
                 Text("把你的衣柜变成 RPG 背包。\n追踪每件装备的属性、耐久与单次成本，\n结合实时天气智能出装搭配。")

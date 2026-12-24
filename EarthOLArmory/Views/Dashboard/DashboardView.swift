@@ -25,7 +25,7 @@ struct DashboardView: View {
             .padding(.vertical, 12)
         }
         .background(RPGTheme.bgPrimary.ignoresSafeArea())
-        .navigationTitle("地球OL · 装备库")
+        .navigationTitle("地球OL装备助手")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

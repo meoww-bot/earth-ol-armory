@@ -45,7 +45,7 @@ struct ProPaywallSheet: View {
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(RPGTheme.accentGold)
             }
-            Text("地球 Online · 装备库 Pro")
+            Text("地球OL装备助手 Pro")
                 .font(.system(size: 22, weight: .heavy))
                 .foregroundStyle(RPGTheme.textPrimary)
             Text("让你的装备档案与高清实拍图在多台 Apple 设备间自动同步，换机不丢数据。")
