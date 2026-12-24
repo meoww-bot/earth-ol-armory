@@ -118,7 +118,9 @@ final class ProductURLParserTests: XCTestCase {
         XCTAssertEqual(draft.suggestedItem.primaryColor.name, "Black Sapphire II")
         XCTAssertEqual(draft.suggestedItem.primaryColor.hex, "#2A3137")
         XCTAssertEqual(draft.suggestedItem.remoteImageURL, "https://images.arcteryx.com/black-sapphire-ii.jpg")
-        XCTAssertEqual(draft.suggestedItem.officialColors?.count, 2)
+        // 合并了官网 2 个现款色 + 本地百科的历史色，总数应大于等于 2 且包含历史色
+        XCTAssertGreaterThanOrEqual(draft.suggestedItem.officialColors?.count ?? 0, 2)
+        XCTAssertTrue(draft.suggestedItem.officialColors?.contains(where: { $0.isHistoric }) == true)
         XCTAssertEqual(draft.suggestedItem.weightGrams, 585)
     }
 }
